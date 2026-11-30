@@ -118,19 +118,96 @@ journalctl -u licht-an -f
 
 ---
 
-## 5. Shelly-Steckdosen verbinden
+## 5. Shelly-Steckdosen vorbereiten & verbinden
 
+### Wichtige Einstellungen am Shelly
+`licht-an` kommuniziert rein lokal per HTTP (`http://<SHELLY-IP>/rpc` bzw. `/relay/0`) – **keine Shelly Cloud** und **kein MQTT** erforderlich. Prüfe in der Shelly-App oder unter `http://<SHELLY-IP>`:
+
+- **Authentifizierung / Passwort AUS:**
+  - *Gen2/Gen3/Gen4:* **Settings → Authentication** → kein Passwort gesetzt (sonst `HTTP 401`).
+  - *Gen1:* **Internet & Security → Restrict Login** → deaktiviert.
+- **Uhrzeit & Zeitzone (SNTP):** Unter **Settings → Location & Time** richtige Zeitzone (`Europe/Berlin` / `Europe/Zurich`) und SNTP aktivieren, damit lokale Shelly-Zeitpläne pünktlich schalten.
+- **Netzwerk / UniFi:** Shelly und Raspberry Pi im selben Subnetz betreiben (bzw. bei getrenntem IoT-VLAN TCP Port 80 erlauben) und im WLAN **Client Device Isolation** deaktivieren.
+- **Feste lokale IP:** Im Router (z. B. UniFi / Fritz!Box) sowohl für den **Raspberry Pi** als auch für alle **Shelly-Steckdosen** eine feste IP-Adresse (statisches DHCP) vergeben.
+
+### In `licht-an` einrichten
 1. Öffne im Browser **`http://<IP-DES-PI>:3000/admin`** (oder tippe in der Hauptansicht unten rechts auf das Zahnrad-Symbol).
 2. Nutze dort die **automatische Shelly-Suche** im Heimnetzwerk oder trage die Namen und IP-Adressen deiner Shelly-Steckdosen manuell ein.
 3. Speichere die Geräte – Änderungen werden direkt in `/opt/licht-an/config.json` übernommen.
 
-> **Tipp:** Vergib in deinem Router (z. B. Fritz!Box) sowohl für den **Raspberry Pi** als auch für alle **Shelly-Steckdosen** feste lokale IP-Adressen (statisches DHCP), damit sich die Adressen nach einem Router-Neustart nicht ändern.
-
-> **Tipp für Tablets / Smartphones:** Öffne `http://<IP-DES-PI>:3000` auf dem Tablet oder Smartphone und füge die Seite über das Browser-Menü zum **Home-Bildschirm** hinzu – so lässt sich die Zeitschaltuhr wie eine App mit einem Tipp öffnen.
+*(Verbindungstest direkt vom Pi: `curl http://<SHELLY-IP>/shelly` muss eine JSON-Antwort mit Modell und `gen` zurückgeben.)*
 
 ---
 
-## 6. Spätere Updates einspielen
+## 6. Optional: Eigene lokale Domain einrichten (z. B. `http://licht-an.localhome`)
+
+Damit du die App ohne `:3000` einfach über **`http://licht-an.localhome`** öffnen kannst (und auf demselben Pi später auch weitere Apps mit eigenen Domains betreiben kannst), kombiniere einen lokalen DNS-Eintrag mit **Nginx** als Reverse Proxy:
+
+### A) Lokalen DNS-Eintrag anlegen (z. B. Ubiquiti UniFi)
+1. **Feste IP für den Raspberry Pi:** In UniFi unter **Client Devices → `<Raspberry Pi>` → Settings → Fixed IP Address** aktivieren (z. B. `10.0.1.50`).
+2. **DNS-Eintrag erstellen:**
+   - Direkt beim Gerät unter **Local DNS Record** `licht-an.localhome` eintragen, **oder**
+   - unter **Settings → Routing → DNS** (bzw. *Policy Engine → DNS*) → **Create DNS Record**:
+     - **Type:** `A` (Host)
+     - **Domain Name:** `licht-an.localhome`
+     - **IP Address:** feste IP deines Raspberry Pi
+
+*(Hinweis: `.localhome` oder `.home.arpa` sind gut geeignet; vermeide `.local` für manuelle DNS-Einträge, da `.local` für mDNS/Bonjour reserviert ist. Bei Einsatz von Pi-hole oder AdGuard Home den Eintrag stattdessen dort unter „Local DNS Records“ / „DNS Rewrites“ setzen.)*
+
+### B) Nginx als Reverse Proxy auf dem Raspberry Pi installieren
+
+```bash
+sudo apt update
+sudo apt install -y nginx
+```
+
+Konfiguration für `licht-an.localhome` anlegen (leitet Port `80` an `127.0.0.1:3000` weiter):
+
+```bash
+sudo tee /etc/nginx/sites-available/licht-an > /dev/null <<'EOF'
+server {
+    listen 80;
+    listen [::]:80;
+    server_name licht-an.localhome;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+EOF
+```
+
+Aktivieren, testen und starten:
+
+```bash
+sudo ln -sf /etc/nginx/sites-available/licht-an /etc/nginx/sites-enabled/licht-an
+sudo nginx -t
+sudo systemctl enable --now nginx
+sudo systemctl reload nginx
+```
+
+### C) Testen
+Von einem Gerät im selben Heimnetz:
+
+```bash
+nslookup licht-an.localhome
+curl http://licht-an.localhome/api/health
+```
+
+Anschließend im Browser komplett mit `http://` aufrufen:
+- **Zeitschaltuhr:** `http://licht-an.localhome`
+- **Geräte-Verwaltung (Admin):** `http://licht-an.localhome/admin`
+
+> **Tipp für Tablets / Smartphones:** Öffne `http://licht-an.localhome` (bzw. `http://<IP-DES-PI>:3000`) auf dem Tablet oder Smartphone und füge die Seite über das Browser-Menü zum **Home-Bildschirm** hinzu – so lässt sich die Zeitschaltuhr wie eine App mit einem Tipp öffnen.
+
+---
+
+## 7. Spätere Updates einspielen
 
 Wenn du später Änderungen auf GitHub pushst, aktualisierst du den Raspberry Pi so:
 
@@ -155,3 +232,4 @@ sudo systemctl restart licht-an
 | Stoppen | `sudo systemctl stop licht-an` |
 | Logs der letzten 50 Zeilen | `journalctl -u licht-an -n 50 --no-pager` |
 | Healthcheck lokal testen | `curl http://localhost:3000/api/health` |
+| Nginx-Konfiguration prüfen & neu laden | `sudo nginx -t && sudo systemctl reload nginx` |
