@@ -20,6 +20,19 @@
   --pin-off: #EAE5DA;
   --pin-off-stroke: #C4BDB0;
 
+  --dial-outer-fill: #F4F1EA;
+  --dial-outer-stroke: #C5BEB0;
+  --dial-inner-fill: #FAF8F4;
+  --dial-inner-stroke: #B8B0A0;
+  --dial-tick-major: #44403C;
+  --dial-tick-minor: #A8A29E;
+  --dial-numeral: #231F1B;
+  --hand-color: #DC2626;
+  --moon-fill: #6366F1;
+  --moon-stroke: #4338CA;
+  --sun-fill: #F59E0B;
+  --sun-stroke: #D97706;
+
   --amber-50: #FFFBEB;
   --amber-100: #FEF3C7;
   --amber-200: #FDE68A;
@@ -386,6 +399,39 @@ body {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.dial-outer-circle {
+  fill: var(--dial-outer-fill);
+  stroke: var(--dial-outer-stroke);
+  stroke-width: 2;
+}
+
+.dial-inner-circle {
+  fill: var(--dial-inner-fill);
+  stroke: var(--dial-inner-stroke);
+  stroke-width: 2.2;
+}
+
+.hand-line {
+  stroke: var(--hand-color);
+}
+
+.hand-tip {
+  fill: var(--hand-color);
+}
+
+/* Klassik vs Modern Sichtbarkeit */
+.modern-topbar {
+  display: none;
+}
+
+.legend-items-group {
+  display: contents;
+}
+
+.legend-label-short {
+  display: none;
 }
 
 .pin-segment {
@@ -907,5 +953,626 @@ body {
 
   .actions-bar {
     grid-template-columns: 3fr 4fr 5fr;
+  }
+}
+
+/* ==========================================================================
+   MODERN THEME (LIGHT & DARK) – OPTIMIERT FÜR IPHONE 13 MINI & DESKTOP
+   ========================================================================== */
+
+html[data-theme="modern-light"] {
+  color-scheme: light;
+  --m-bg-page: #F1F5F9;
+  --m-mesh-1: rgba(245, 158, 11, 0.08);
+  --m-mesh-2: rgba(59, 130, 246, 0.06);
+  --m-surface-main: #FFFFFF;
+  --m-surface-elevated: #F8FAFC;
+  --m-surface-subtle: #EEF2F7;
+  --m-surface-hover: #E6ECF4;
+  --m-border-subtle: rgba(15, 23, 42, 0.08);
+  --m-border-strong: rgba(15, 23, 42, 0.16);
+  --m-text-primary: #0F172A;
+  --m-text-secondary: #475569;
+  --m-text-muted: #64748B;
+  --m-amber-soft: rgba(245, 158, 11, 0.14);
+  --m-amber-border: rgba(245, 158, 11, 0.35);
+  --m-amber-text: #92400E;
+  --m-green-soft: #ECFDF5;
+  --m-green-border: rgba(16, 185, 129, 0.35);
+  --m-green-text: #065F46;
+  --m-cap-bg: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+  --m-cap-border: rgba(15, 23, 42, 0.1);
+  --m-cap-shadow: 0 10px 26px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --m-toggle-off-bg: #F1F5F9;
+  --m-toggle-off-border: #CBD5E1;
+  --m-toggle-off-text: #0F172A;
+  --m-theme-opt-inactive: #475569;
+  --m-shadow-shell: 0 20px 50px -16px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+  --m-shadow-dial: inset 0 2px 10px rgba(15, 23, 42, 0.06);
+  --m-shadow-save: 0 10px 24px -8px rgba(16, 185, 129, 0.45);
+  --dial-outer-fill: transparent;
+  --dial-outer-stroke: #DCE3ED;
+  --dial-inner-fill: #FFFFFF;
+  --dial-inner-stroke: #CBD5E1;
+  --dial-tick-major: #334155;
+  --dial-tick-minor: #CBD5E1;
+  --dial-numeral: #0F172A;
+  --pin-on: #F59E0B;
+  --pin-on-stroke: #D97706;
+  --pin-off: #E6ECF3;
+  --pin-off-stroke: #D2DCE8;
+  --hand-color: #EF4444;
+  --moon-fill: #6366F1;
+  --moon-stroke: #4F46E5;
+  --sun-fill: #F59E0B;
+  --sun-stroke: #D97706;
+}
+
+html[data-theme="modern-dark"] {
+  color-scheme: dark;
+  --m-bg-page: #090D16;
+  --m-mesh-1: rgba(245, 158, 11, 0.10);
+  --m-mesh-2: rgba(99, 102, 241, 0.08);
+  --m-surface-main: #111827;
+  --m-surface-elevated: #172033;
+  --m-surface-subtle: #1D283E;
+  --m-surface-hover: #25334F;
+  --m-border-subtle: rgba(255, 255, 255, 0.08);
+  --m-border-strong: rgba(255, 255, 255, 0.16);
+  --m-text-primary: #F8FAFC;
+  --m-text-secondary: #CBD5E1;
+  --m-text-muted: #94A3B8;
+  --m-amber-soft: rgba(245, 158, 11, 0.16);
+  --m-amber-border: rgba(251, 191, 36, 0.36);
+  --m-amber-text: #FCD34D;
+  --m-green-soft: rgba(16, 185, 129, 0.14);
+  --m-green-border: rgba(52, 211, 153, 0.38);
+  --m-green-text: #6EE7B7;
+  --m-cap-bg: linear-gradient(180deg, #1E293B 0%, #111827 100%);
+  --m-cap-border: rgba(255, 255, 255, 0.12);
+  --m-cap-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --m-toggle-off-bg: #26344D;
+  --m-toggle-off-border: rgba(255, 255, 255, 0.22);
+  --m-toggle-off-text: #F8FAFC;
+  --m-theme-opt-inactive: #CBD5E1;
+  --m-shadow-shell: 0 24px 60px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --m-shadow-dial: inset 0 4px 16px rgba(0, 0, 0, 0.45);
+  --m-shadow-save: 0 10px 28px -8px rgba(16, 185, 129, 0.5);
+  --dial-outer-fill: transparent;
+  --dial-outer-stroke: rgba(255, 255, 255, 0.09);
+  --dial-inner-fill: #141C2E;
+  --dial-inner-stroke: rgba(255, 255, 255, 0.11);
+  --dial-tick-major: #94A3B8;
+  --dial-tick-minor: #334155;
+  --dial-numeral: #F1F5F9;
+  --pin-on: #F59E0B;
+  --pin-on-stroke: #FBBF24;
+  --pin-off: #1E293B;
+  --pin-off-stroke: #2B3A52;
+  --hand-color: #FB7185;
+  --moon-fill: #818CF8;
+  --moon-stroke: #A5B4FC;
+  --sun-fill: #FBBF24;
+  --sun-stroke: #F59E0B;
+}
+
+html[data-theme^="modern-"] body {
+  min-height: 100dvh;
+  color: var(--m-text-primary);
+  background-color: var(--m-bg-page);
+  background-image:
+    radial-gradient(600px circle at 15% 0%, var(--m-mesh-1), transparent 60%),
+    radial-gradient(500px circle at 85% 100%, var(--m-mesh-2), transparent 60%);
+  background-size: auto;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom));
+}
+
+html[data-theme^="modern-"] .chassis {
+  max-width: 560px;
+  background: var(--m-surface-main);
+  border: 1px solid var(--m-border-subtle);
+  border-radius: 26px;
+  box-shadow: var(--m-shadow-shell);
+  padding: 14px 14px 16px;
+}
+
+html[data-theme^="modern-"] .screw-head,
+html[data-theme^="modern-"] .classic-head,
+html[data-theme^="modern-"] .clock-label,
+html[data-theme^="modern-"] .legend-label-full,
+html[data-theme^="modern-"] .live-slot-prefix {
+  display: none !important;
+}
+
+html[data-theme^="modern-"] .app-header {
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+html[data-theme^="modern-"] .modern-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html[data-theme^="modern-"] .modern-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+html[data-theme^="modern-"] .modern-brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--m-amber-soft);
+  border: 1px solid var(--m-amber-border);
+  color: var(--amber-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html[data-theme^="modern-"] .modern-brand-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+html[data-theme^="modern-"] .modern-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--m-text-primary);
+}
+
+html[data-theme^="modern-"] .modern-sub {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--m-text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+html[data-theme^="modern-"] .theme-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--m-surface-subtle);
+  border: 1px solid var(--m-border-strong);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+html[data-theme^="modern-"] .theme-opt {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--m-theme-opt-inactive);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+html[data-theme^="modern-"] .theme-opt svg {
+  width: 13px;
+  height: 13px;
+}
+
+html[data-theme^="modern-"] .theme-opt.is-active {
+  background: var(--m-surface-main);
+  color: var(--m-text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+/* Moderne 2-zeilige Mobile-Tabs */
+html[data-theme^="modern-"] .device-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+html[data-theme^="modern-"] .device-tab {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  border: 1.5px solid var(--m-border-subtle);
+  background: var(--m-surface-elevated);
+  color: var(--m-text-secondary);
+  gap: 6px;
+}
+
+html[data-theme^="modern-"] .device-tab:hover {
+  background: var(--m-surface-hover);
+}
+
+html[data-theme^="modern-"] .device-tab.is-selected {
+  background: var(--m-surface-main);
+  color: var(--m-text-primary);
+  border-color: var(--amber-500);
+  box-shadow: 0 0 0 3px var(--m-amber-soft);
+}
+
+html[data-theme^="modern-"] .status-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--m-text-muted);
+  opacity: 0.55;
+}
+
+html[data-theme^="modern-"] .status-dot.is-on {
+  background: #FBBF24;
+  opacity: 1;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+}
+
+html[data-theme^="modern-"] .device-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html[data-theme^="modern-"] .status-label {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: none;
+  background: var(--m-surface-subtle);
+  color: var(--m-text-muted);
+}
+
+html[data-theme^="modern-"] .status-label.is-on {
+  background: var(--m-amber-soft);
+  color: var(--m-amber-text);
+}
+
+/* Kompakte Legende + Live-Anzeige */
+html[data-theme^="modern-"] .legend-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--m-surface-elevated);
+  border: 1px solid var(--m-border-subtle);
+  margin-bottom: 10px;
+  min-height: 34px;
+}
+
+html[data-theme^="modern-"] .legend-items-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+html[data-theme^="modern-"] .legend-item {
+  gap: 5px;
+  font-size: 12px;
+  color: var(--m-text-secondary);
+}
+
+html[data-theme^="modern-"] .legend-label-short {
+  display: inline;
+}
+
+html[data-theme^="modern-"] .legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3.5px;
+}
+
+html[data-theme^="modern-"] .swatch-off {
+  background: var(--pin-off);
+  border: 1px solid var(--m-border-strong);
+}
+
+html[data-theme^="modern-"] .live-slot-pill {
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  min-width: 0;
+}
+
+html[data-theme^="modern-"] .live-slot-value {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--m-amber-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Modernes Zifferblatt */
+html[data-theme^="modern-"] .dial-housing {
+  max-width: 332px;
+  margin: 4px auto 10px;
+  padding: 6px;
+  background: var(--m-bg-page);
+  border: 1px solid var(--m-border-subtle);
+  box-shadow: var(--m-shadow-dial);
+}
+
+html[data-theme="modern-dark"] .pin-segment.is-on {
+  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.35));
+}
+
+html[data-theme^="modern-"] .center-cap {
+  width: 41.5%;
+  height: 41.5%;
+  background: var(--m-cap-bg);
+  border: 1.5px solid var(--m-cap-border);
+  box-shadow: var(--m-cap-shadow);
+}
+
+html[data-theme^="modern-"] .center-cap.is-lit {
+  border-color: var(--m-amber-border);
+  box-shadow: var(--m-cap-shadow), 0 0 28px rgba(245, 158, 11, 0.24);
+}
+
+html[data-theme^="modern-"] .digital-clock {
+  font-size: 20px;
+  color: var(--m-text-primary);
+  margin: 0 0 6px;
+}
+
+html[data-theme^="modern-"] .manual-toggle-btn {
+  width: 92%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  border-width: 1.5px;
+}
+
+html[data-theme^="modern-"] .manual-toggle-btn.is-off {
+  background: var(--m-toggle-off-bg);
+  border-color: var(--m-toggle-off-border);
+  color: var(--m-toggle-off-text);
+  box-shadow: none;
+}
+
+html[data-theme^="modern-"] .manual-toggle-btn.is-on {
+  background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+  border-color: #FCD34D;
+  color: #0F172A;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+}
+
+html[data-theme^="modern-"] .manual-btn-state {
+  font-size: 12px;
+}
+
+html[data-theme^="modern-"] .manual-btn-sub {
+  font-size: 9.5px;
+}
+
+/* Klartext-Zusammenfassung */
+html[data-theme^="modern-"] .summary-card {
+  margin-top: 0;
+  margin-bottom: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--m-surface-elevated);
+  border: 1px solid var(--m-border-subtle);
+  box-shadow: none;
+}
+
+html[data-theme^="modern-"] .summary-header {
+  font-size: 11.5px;
+  color: var(--m-text-muted);
+  margin-bottom: 3px;
+}
+
+html[data-theme^="modern-"] .summary-header strong {
+  color: var(--m-text-primary);
+}
+
+html[data-theme^="modern-"] .unsaved-badge {
+  background: var(--m-amber-soft);
+  border-color: var(--m-amber-border);
+  color: var(--m-amber-text);
+}
+
+html[data-theme^="modern-"] .summary-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--m-text-primary);
+}
+
+/* Kompakte 2+1 Aktionsleiste für iPhone 13 Mini */
+html[data-theme^="modern-"] .actions-bar {
+  margin-top: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+html[data-theme^="modern-"] .btn {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+html[data-theme^="modern-"] .btn-secondary {
+  background: var(--m-surface-subtle);
+  border: 1px solid var(--m-border-strong);
+  color: var(--m-text-primary);
+  box-shadow: none;
+}
+
+html[data-theme^="modern-"] .btn-secondary:hover:not(:disabled) {
+  background: var(--m-surface-hover);
+}
+
+html[data-theme^="modern-"] .btn-save {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: var(--m-shadow-save);
+}
+
+html[data-theme^="modern-"] .btn-save.has-unsaved {
+  box-shadow: var(--m-shadow-save), 0 0 0 3px var(--m-amber-border);
+}
+
+html[data-theme^="modern-"] .feedback-banner {
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border-width: 1px;
+  background: var(--m-green-soft);
+  border-color: var(--m-green-border);
+  color: var(--m-green-text);
+}
+
+html[data-theme^="modern-"] .feedback-banner.is-warning {
+  background: var(--m-amber-soft);
+  border-color: var(--m-amber-border);
+  color: var(--m-amber-text);
+}
+
+html[data-theme="modern-dark"] .feedback-banner.is-error {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #FCA5A5;
+}
+
+html[data-theme^="modern-"] .subtle-footer {
+  max-width: 560px;
+  margin-top: 8px;
+}
+
+html[data-theme^="modern-"] .admin-gear-link {
+  color: var(--m-text-muted);
+}
+
+html[data-theme^="modern-"] .admin-gear-link:hover {
+  color: var(--m-text-primary);
+  background: var(--m-surface-subtle);
+}
+
+@media (min-width: 560px) {
+  html[data-theme^="modern-"] body {
+    padding: 28px 20px 36px;
+  }
+
+  html[data-theme^="modern-"] .chassis {
+    max-width: 640px;
+    border-radius: 30px;
+    padding: 22px 24px 24px;
+  }
+
+  html[data-theme^="modern-"] .app-header {
+    margin-bottom: 18px;
+  }
+
+  html[data-theme^="modern-"] .modern-brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  html[data-theme^="modern-"] .modern-title {
+    font-size: 23px;
+  }
+
+  html[data-theme^="modern-"] .modern-sub {
+    font-size: 11.5px;
+  }
+
+  html[data-theme^="modern-"] .theme-opt {
+    font-size: 12.5px;
+    padding: 6px 11px;
+    gap: 5px;
+  }
+
+  html[data-theme^="modern-"] .device-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  html[data-theme^="modern-"] .device-tab {
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 10px;
+    gap: 6px;
+  }
+
+  html[data-theme^="modern-"] .device-name {
+    font-size: 15px;
+  }
+
+  html[data-theme^="modern-"] .legend-bar {
+    padding: 8px 14px;
+    margin-bottom: 14px;
+  }
+
+  html[data-theme^="modern-"] .dial-housing {
+    max-width: 416px;
+    padding: 8px;
+    margin: 8px auto 16px;
+  }
+
+  html[data-theme^="modern-"] .digital-clock {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+
+  html[data-theme^="modern-"] .manual-toggle-btn {
+    min-height: 50px;
+    padding: 8px 10px;
+  }
+
+  html[data-theme^="modern-"] .manual-btn-state {
+    font-size: 14px;
+  }
+
+  html[data-theme^="modern-"] .manual-btn-sub {
+    font-size: 11px;
+  }
+
+  html[data-theme^="modern-"] .summary-card {
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+
+  html[data-theme^="modern-"] .summary-text {
+    font-size: 17px;
+  }
+
+  html[data-theme^="modern-"] .actions-bar {
+    grid-template-columns: 3fr 4fr 5fr;
+    gap: 10px;
+  }
+
+  html[data-theme^="modern-"] .btn-save {
+    grid-column: auto;
+  }
+
+  html[data-theme^="modern-"] .subtle-footer {
+    max-width: 640px;
   }
 }

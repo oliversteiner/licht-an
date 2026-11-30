@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0F17" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Licht an">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Licht an – Modern Theme Demo (Hell &amp; Dunkel)</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    /* ========================================================================
+       MODERN THEME TOKENS – LIGHT & DARK
+       ======================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --radius-card: 24px;
+      --radius-pill: 999px;
+      --radius-btn: 16px;
+      --transition-theme: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+    }
+
+    /* LIGHT VARIANT */
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-page: #F1F5F9;
+      --bg-mesh-1: rgba(245, 158, 11, 0.08);
+      --bg-mesh-2: rgba(59, 130, 246, 0.06);
+
+      --surface-main: #FFFFFF;
+      --surface-elevated: #F8FAFC;
+      --surface-subtle: #EEF2F7;
+      --surface-hover: #E6ECF4;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent-amber: #F59E0B;
+      --accent-amber-bright: #FBBF24;
+      --accent-amber-deep: #B45309;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-amber-border: rgba(245, 158, 11, 0.35);
+      --accent-amber-text: #92400E;
+
+      --accent-green: #10B981;
+      --accent-green-hover: #059669;
+      --accent-green-soft: #ECFDF5;
+      --accent-green-border: rgba(16, 185, 129, 0.35);
+      --accent-green-text: #065F46;
+
+      --dial-outer-bg: #F8FAFC;
+      --dial-outer-stroke: #DCE3ED;
+      --dial-inner-bg: #FFFFFF;
+      --dial-inner-stroke: #CBD5E1;
+      --dial-tick-major: #334155;
+      --dial-tick-minor: #CBD5E1;
+      --dial-numeral: #0F172A;
+
+      --pin-on: #F59E0B;
+      --pin-on-stroke: #D97706;
+      --pin-off: #E6ECF3;
+      --pin-off-stroke: #D2DCE8;
+
+      --hand-color: #EF4444;
+      --moon-fill: #6366F1;
+      --moon-stroke: #4F46E5;
+      --sun-fill: #F59E0B;
+      --sun-stroke: #D97706;
+
+      --cap-bg: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      --cap-border: rgba(15, 23, 42, 0.1);
+      --cap-shadow: 0 10px 26px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      --toggle-off-bg: #F1F5F9;
+      --toggle-off-border: #CBD5E1;
+      --toggle-off-text: #0F172A;
+
+      --theme-opt-inactive: #475569;
+
+      --shadow-shell: 0 20px 50px -16px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      --shadow-dial: inset 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-save: 0 10px 24px -8px rgba(16, 185, 129, 0.45);
+    }
+
+    /* DARK VARIANT */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #090D16;
+      --bg-mesh-1: rgba(245, 158, 11, 0.10);
+      --bg-mesh-2: rgba(99, 102, 241, 0.08);
+
+      --surface-main: #111827;
+      --surface-elevated: #172033;
+      --surface-subtle: #1D283E;
+      --surface-hover: #25334F;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --accent-amber: #F59E0B;
+      --accent-amber-bright: #FBBF24;
+      --accent-amber-deep: #D97706;
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --accent-amber-border: rgba(251, 191, 36, 0.36);
+      --accent-amber-text: #FCD34D;
+
+      --accent-green: #10B981;
+      --accent-green-hover: #34D399;
+      --accent-green-soft: rgba(16, 185, 129, 0.14);
+      --accent-green-border: rgba(52, 211, 153, 0.38);
+      --accent-green-text: #6EE7B7;
+
+      --dial-outer-bg: #0D1320;
+      --dial-outer-stroke: rgba(255, 255, 255, 0.09);
+      --dial-inner-bg: #141C2E;
+      --dial-inner-stroke: rgba(255, 255, 255, 0.11);
+      --dial-tick-major: #94A3B8;
+      --dial-tick-minor: #334155;
+      --dial-numeral: #F1F5F9;
+
+      --pin-on: #F59E0B;
+      --pin-on-stroke: #FBBF24;
+      --pin-off: #1E293B;
+      --pin-off-stroke: #2B3A52;
+
+      --hand-color: #FB7185;
+      --moon-fill: #818CF8;
+      --moon-stroke: #A5B4FC;
+      --sun-fill: #FBBF24;
+      --sun-stroke: #F59E0B;
+
+      --cap-bg: linear-gradient(180deg, #1E293B 0%, #111827 100%);
+      --cap-border: rgba(255, 255, 255, 0.12);
+      --cap-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+      --toggle-off-bg: #26344D;
+      --toggle-off-border: rgba(255, 255, 255, 0.22);
+      --toggle-off-text: #F8FAFC;
+
+      --theme-opt-inactive: #CBD5E1;
+
+      --shadow-shell: 0 24px 60px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      --shadow-dial: inset 0 4px 16px rgba(0, 0, 0, 0.45);
+      --shadow-save: 0 10px 28px -8px rgba(16, 185, 129, 0.5);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(600px circle at 15% 0%, var(--bg-mesh-1), transparent 60%),
+        radial-gradient(500px circle at 85% 100%, var(--bg-mesh-2), transparent 60%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      transition: var(--transition-theme);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ========================================================================
+       APP SHELL – KOMPAKT AUF IPHONE 13 MINI (375px), GROSSZÜGIG AUF DESKTOP
+       ======================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      box-shadow: var(--shadow-shell);
+      padding: 14px 14px 16px;
+      transition: var(--transition-theme);
+    }
+
+    /* Kopfzeile: Titel links, Hell/Dunkel-Umschalter rechts */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--accent-amber-border);
+      color: var(--accent-amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .demo-tag {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* Moderner Hell / Dunkel Segmented Toggle */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .theme-opt {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--theme-opt-inactive);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .theme-opt svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .theme-opt.is-active {
+      background: var(--surface-main);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .theme-opt:focus-visible {
+      outline: 2px solid var(--accent-amber);
+      outline-offset: 1px;
+    }
+
+    /* ========================================================================
+       GERÄTE-TABS – KOMPAKT IN 2 ZEILEN AUF IPHONE 13 MINI (OHNE WORTTRENNUNG)
+       ======================================================================== */
+    .device-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .device-tab {
+      font-family: inherit;
+      cursor: pointer;
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 7px 10px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .device-tab:hover {
+      background: var(--surface-hover);
+    }
+
+    .device-tab:active {
+      transform: scale(0.985);
+    }
+
+    .device-tab:focus-visible {
+      outline: 2.5px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    .device-tab.is-selected {
+      background: var(--surface-main);
+      color: var(--text-primary);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 3px var(--accent-amber-soft);
+    }
+
+    .tab-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.55;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .status-dot.is-on {
+      background: var(--accent-amber-bright);
+      opacity: 1;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+    }
+
+    .device-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .tab-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .status-chip.is-on {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber-text);
+    }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+
+    /* ========================================================================
+       KOMPAKTE LEGENDE & LIVE-ZEITSLOT-ANZEIGE ÜBER DER UHR
+       ======================================================================== */
+    .dial-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+      min-height: 34px;
+    }
+
+    .mini-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .mini-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3.5px;
+      display: inline-block;
+    }
+
+    .mini-swatch.on {
+      background: var(--pin-on);
+    }
+
+    .mini-swatch.off {
+      background: var(--pin-off);
+      border: 1px solid var(--border-strong);
+    }
+
+    .live-readout {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-amber-text);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ========================================================================
+       24-STUNDEN-ZIFFERBLATT (MODERNES SVG + ZENTRALER SCHALTER)
+       ======================================================================== */
+    .dial-stage {
+      position: relative;
+      width: 100%;
+      max-width: 332px;
+      margin: 4px auto 10px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      padding: 6px;
+      background: var(--dial-outer-bg);
+      border: 1px solid var(--dial-outer-stroke);
+      box-shadow: var(--shadow-dial);
+      transition: var(--transition-theme);
+    }
+
+    .dial-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      overflow: visible;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .pin-segment {
+      cursor: pointer;
+      transition: fill 0.08s ease, stroke 0.08s ease, filter 0.12s ease;
+    }
+
+    .pin-segment.is-on {
+      fill: var(--pin-on);
+      stroke: var(--pin-on-stroke);
+      stroke-width: 0.7;
+    }
+
+    html[data-theme="dark"] .pin-segment.is-on {
+      filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.35));
+    }
+
+    .pin-segment.is-off {
+      fill: var(--pin-off);
+      stroke: var(--pin-off-stroke);
+      stroke-width: 0.7;
+    }
+
+    .pin-segment:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Zentraler Sofort-Schalter in der Ringmitte */
+    .center-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .center-cap {
+      pointer-events: auto;
+      width: 41.5%;
+      height: 41.5%;
+      border-radius: 50%;
+      background: var(--cap-bg);
+      border: 1.5px solid var(--cap-border);
+      box-shadow: var(--cap-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      transition: var(--transition-theme);
+    }
+
+    .center-cap.is-lit {
+      border-color: var(--accent-amber-border);
+      box-shadow:
+        var(--cap-shadow),
+        0 0 28px rgba(245, 158, 11, 0.24);
+    }
+
+    .clock-time {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .power-btn {
+      font-family: inherit;
+      cursor: pointer;
+      width: 92%;
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--toggle-off-border);
+      background: var(--toggle-off-bg);
+      color: var(--toggle-off-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+    }
+
+    .power-btn:active {
+      transform: scale(0.96);
+    }
+
+    .power-btn:focus-visible {
+      outline: 2.5px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    .power-btn.is-on {
+      background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+      border-color: #FCD34D;
+      color: #0F172A;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+    }
+
+    .power-btn-main {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+    }
+
+    .power-btn-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.78;
+      line-height: 1.1;
+    }
+
+    /* ========================================================================
+       KLARTEXT-ZUSAMMENFASSUNG
+       ======================================================================== */
+    .summary-card {
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      margin-bottom: 10px;
+      transition: var(--transition-theme);
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-top strong {
+      color: var(--text-primary);
+    }
+
+    .unsaved-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber-soft);
+      border: 1px solid var(--accent-amber-border);
+      color: var(--accent-amber-text);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .summary-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    /* ========================================================================
+       AKTIONSBUTTONS – KOMPAKTES 2+1 GRID AUF IPHONE 13 MINI
+       ======================================================================== */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-btn);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 2.5px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-save {
+      grid-column: 1 / -1;
+      min-height: 50px;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: var(--shadow-save);
+    }
+
+    .btn-save:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-save.has-unsaved {
+      box-shadow: var(--shadow-save), 0 0 0 3px var(--accent-amber-border);
+    }
+
+    .btn-icon {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    /* Bestätigungs-Banner */
+    .toast-banner {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--accent-green-soft);
+      border: 1px solid var(--accent-green-border);
+      color: var(--accent-green-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toast-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.25;
+    }
+
+    .toast-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .toast-detail {
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* Dezente Demo-Fußzeile */
+    .demo-footer {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 10px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .demo-footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .demo-footer a:hover {
+      text-decoration: underline;
+      color: var(--text-primary);
+    }
+
+    /* ========================================================================
+       TABLET & DESKTOP (>= 560px)
+       ======================================================================== */
+    @media (min-width: 560px) {
+      body {
+        padding: 28px 20px 36px;
+      }
+
+      .app-shell {
+        max-width: 640px;
+        border-radius: 30px;
+        padding: 22px 24px 24px;
+      }
+
+      .topbar {
+        margin-bottom: 18px;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+      }
+
+      .app-title {
+        font-size: 23px;
+      }
+
+      .demo-tag {
+        font-size: 11.5px;
+      }
+
+      .theme-opt {
+        font-size: 12.5px;
+        padding: 6px 11px;
+        gap: 5px;
+      }
+
+      .device-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .device-tab {
+        flex-direction: column;
+        justify-content: center;
+        padding: 12px 10px;
+        gap: 6px;
+      }
+
+      .device-name {
+        font-size: 15px;
+      }
+
+      .dial-meta-bar {
+        padding: 8px 14px;
+        margin-bottom: 14px;
+      }
+
+      .mini-legend {
+        font-size: 13px;
+      }
+
+      .live-readout {
+        font-size: 13.5px;
+      }
+
+      .dial-stage {
+        max-width: 416px;
+        padding: 8px;
+        margin: 8px auto 16px;
+      }
+
+      .clock-time {
+        font-size: 26px;
+        margin-bottom: 8px;
+      }
+
+      .power-btn {
+        min-height: 50px;
+        padding: 8px 10px;
+      }
+
+      .power-btn-main {
+        font-size: 14px;
+      }
+
+      .power-btn-sub {
+        font-size: 11px;
+      }
+
+      .summary-card {
+        padding: 14px 18px;
+        margin-bottom: 14px;
+      }
+
+      .summary-text {
+        font-size: 17px;
+      }
+
+      .actions-grid {
+        grid-template-columns: 3fr 4fr 5fr;
+        gap: 10px;
+      }
+
+      .btn-save {
+        grid-column: auto;
+      }
+
+      .demo-footer {
+        max-width: 640px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" aria-label="24-Stunden-Zeitschaltuhr Modern Theme Demo">
+    <!-- Kopfzeile mit Hell/Dunkel-Umschalter -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="app-title">Zeitschaltuhr</h1>
+          <span class="demo-tag">Modern Theme Demo</span>
+        </div>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Darstellung wählen">
+        <button id="theme-light-btn" type="button" class="theme-opt" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <span>Hell</span>
+        </button>
+        <button id="theme-dark-btn" type="button" class="theme-opt is-active" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"></path>
+          </svg>
+          <span>Dunkel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Geräte-Tabs -->
+    <nav id="device-tabs" class="device-tabs" aria-label="Steckdosen auswählen"></nav>
+
+    <!-- Kompakte Legende + Live-Anzeige beim Wischen/Tippen -->
+    <div class="dial-meta-bar">
+      <div class="mini-legend">
+        <span class="mini-legend-item"><span class="mini-swatch on"></span>EIN</span>
+        <span class="mini-legend-item"><span class="mini-swatch off"></span>AUS</span>
+      </div>
+      <div id="live-readout" class="live-readout" aria-live="polite">Über den Ring streichen</div>
+    </div>
+
+    <!-- 24-Stunden-Zifferblatt -->
+    <section class="dial-stage" aria-label="24-Stunden-Schaltscheibe">
+      <svg id="dial-svg" viewBox="0 0 500 500" class="dial-svg" role="group" aria-label="48 Schalt-Segmente für 24 Stunden">
+        <!-- Äußerer Ring -->
+        <circle cx="250" cy="250" r="245" fill="none" stroke="var(--dial-outer-stroke)" stroke-width="1.5" />
+
+        <!-- 48 interaktive Segmente -->
+        <g id="pins-layer"></g>
+
+        <!-- Inneres Zifferblatt -->
+        <circle cx="250" cy="250" r="168" fill="var(--dial-inner-bg)" stroke="var(--dial-inner-stroke)" stroke-width="1.8" />
+        <g id="markings-layer"></g>
+
+        <!-- Echtzeit-Zeiger -->
+        <g id="current-time-hand">
+          <line x1="250" y1="250" x2="250" y2="85" stroke="var(--hand-color)" stroke-width="3.5" stroke-linecap="round" />
+          <polygon points="250,73 244,87 256,87" fill="var(--hand-color)" />
+        </g>
+      </svg>
+
+      <!-- Zentraler Sofort-Schalter -->
+      <div class="center-overlay">
+        <div id="center-cap" class="center-cap">
+          <div id="digital-clock" class="clock-time">--:--</div>
+          <button id="manual-toggle-btn" type="button" class="power-btn" aria-pressed="false">
+            <span id="power-state" class="power-btn-main">LICHT AUS</span>
+            <span id="power-sub" class="power-btn-sub">Tippen für EIN</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Klartext-Zusammenfassung -->
+    <section class="summary-card" aria-live="polite">
+      <div class="summary-top">
+        <span>Zeitplan · <strong id="summary-device-name">Wohnzimmerfenster</strong></span>
+        <span id="unsaved-pill" class="unsaved-pill hidden">Nicht gespeichert</span>
+      </div>
+      <p id="schedule-summary-text" class="summary-text"></p>
+    </section>
+
+    <!-- Aktionsbuttons -->
+    <div class="actions-grid">
+      <button id="clear-all-btn" type="button" class="btn btn-secondary">Alles AUS</button>
+      <button id="reset-default-btn" type="button" class="btn btn-secondary">Standardzeit</button>
+      <button id="save-schedule-btn" type="button" class="btn btn-save">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>Zeitplan speichern</span>
+      </button>
+    </div>
+
+    <!-- Bestätigungs-Banner -->
+    <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite">
+      <div class="toast-icon" aria-hidden="true">✓</div>
+      <div class="toast-body">
+        <span id="toast-title" class="toast-title"></span>
+        <span id="toast-detail" class="toast-detail"></span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="demo-footer">
+    <span>Demo-Modus (lokale Simulation)</span>
+    <a href="/">← Klassik-Ansicht öffnen</a>
+  </footer>
+
+  <script>
+    'use strict';
+
+    (() => {
+      const TOTAL_PINS = 48;
+      const MINUTES_PER_PIN = 30;
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function createScheduleArray(ranges) {
+        const pins = new Array(TOTAL_PINS).fill(false);
+        for (const [sh, sm, eh, em] of ranges) {
+          const sIdx = Math.floor((sh * 60 + sm) / MINUTES_PER_PIN);
+          const eIdx = Math.floor((eh * 60 + em) / MINUTES_PER_PIN);
+          if (sIdx < eIdx) {
+            for (let i = sIdx; i < eIdx; i++) pins[i] = true;
+          } else if (sIdx > eIdx) {
+            for (let i = sIdx; i < TOTAL_PINS; i++) pins[i] = true;
+            for (let i = 0; i < eIdx; i++) pins[i] = true;
+          }
+        }
+        return pins;
+      }
+
+      const devices = [
+        {
+          id: 0,
+          name: 'Wohnzimmerfenster',
+          isOnNow: true,
+          defaultRanges: [[6, 30, 8, 30], [16, 30, 23, 0]],
+          pins: [],
+        },
+        {
+          id: 1,
+          name: 'Tannenbaum',
+          isOnNow: false,
+          defaultRanges: [[16, 0, 23, 30]],
+          pins: [],
+        },
+        {
+          id: 2,
+          name: 'Balkon',
+          isOnNow: false,
+          defaultRanges: [[17, 0, 22, 30]],
+          pins: [],
+        },
+      ];
+      devices.forEach((d) => {
+        d.pins = createScheduleArray(d.defaultRanges);
+      });
+
+      let activeDeviceId = 0;
+      const dirtyIds = new Set();
+      let isDragging = false;
+      let paintMode = true;
+      let lastPaintedIdx = null;
+
+      // DOM
+      const htmlEl = document.documentElement;
+      const metaThemeColor = document.getElementById('meta-theme-color');
+      const lightBtn = document.getElementById('theme-light-btn');
+      const darkBtn = document.getElementById('theme-dark-btn');
+      const tabsEl = document.getElementById('device-tabs');
+      const dialSvg = document.getElementById('dial-svg');
+      const pinsLayer = document.getElementById('pins-layer');
+      const markingsLayer = document.getElementById('markings-layer');
+      const timeHand = document.getElementById('current-time-hand');
+      const digitalClockEl = document.getElementById('digital-clock');
+      const centerCap = document.getElementById('center-cap');
+      const manualBtn = document.getElementById('manual-toggle-btn');
+      const powerState = document.getElementById('power-state');
+      const powerSub = document.getElementById('power-sub');
+      const liveReadout = document.getElementById('live-readout');
+      const summaryDeviceName = document.getElementById('summary-device-name');
+      const summaryText = document.getElementById('schedule-summary-text');
+      const unsavedPill = document.getElementById('unsaved-pill');
+      const clearAllBtn = document.getElementById('clear-all-btn');
+      const resetDefaultBtn = document.getElementById('reset-default-btn');
+      const saveBtn = document.getElementById('save-schedule-btn');
+      const toastBanner = document.getElementById('toast-banner');
+      const toastTitle = document.getElementById('toast-title');
+      const toastDetail = document.getElementById('toast-detail');
+
+      // =====================================================================
+      // Theme Umschalter (Hell / Dunkel)
+      // =====================================================================
+      function applyTheme(mode) {
+        const theme = mode === 'light' ? 'light' : 'dark';
+        htmlEl.setAttribute('data-theme', theme);
+        metaThemeColor.setAttribute('content', theme === 'dark' ? '#090D16' : '#F1F5F9');
+        lightBtn.classList.toggle('is-active', theme === 'light');
+        lightBtn.setAttribute('aria-pressed', String(theme === 'light'));
+        darkBtn.classList.toggle('is-active', theme === 'dark');
+        darkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+        try {
+          localStorage.setItem('licht-an-demo-theme', theme);
+        } catch {
+          // Ignorieren
+        }
+      }
+
+      lightBtn.addEventListener('click', () => applyTheme('light'));
+      darkBtn.addEventListener('click', () => applyTheme('dark'));
+
+      // =====================================================================
+      // Geometrie & Zifferblatt
+      // =====================================================================
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = ((angleDeg - 90) * Math.PI) / 180;
+        return {
+          x: cx + r * Math.cos(rad),
+          y: cy + r * Math.sin(rad),
+        };
+      }
+
+      function createSegmentPath(cx, cy, rInner, rOuter, startAngle, endAngle) {
+        const gap = 0.65;
+        const sA = startAngle + gap;
+        const eA = endAngle - gap;
+        const p1 = polarToCartesian(cx, cy, rOuter, sA);
+        const p2 = polarToCartesian(cx, cy, rOuter, eA);
+        const p3 = polarToCartesian(cx, cy, rInner, eA);
+        const p4 = polarToCartesian(cx, cy, rInner, sA);
+        return [
+          `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+          `A ${rOuter} ${rOuter} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+          `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+          `A ${rInner} ${rInner} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+          'Z',
+        ].join(' ');
+      }
+
+      function formatMinutes(totalMin) {
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function formatPinInterval(idx) {
+        return `${formatMinutes(idx * 30)} – ${formatMinutes((idx + 1) * 30)} Uhr`;
+      }
+
+      function buildDial() {
+        const cx = 250;
+        const cy = 250;
+        const rInner = 174;
+        const rOuter = 238;
+        const step = 360 / TOTAL_PINS;
+
+        for (let i = 0; i < TOTAL_PINS; i++) {
+          const path = document.createElementNS(SVG_NS, 'path');
+          path.setAttribute('d', createSegmentPath(cx, cy, rInner, rOuter, i * step, (i + 1) * step));
+          path.setAttribute('data-pin-index', String(i));
+          path.classList.add('pin-segment', 'is-off');
+          const title = document.createElementNS(SVG_NS, 'title');
+          title.textContent = formatPinInterval(i);
+          path.appendChild(title);
+          pinsLayer.appendChild(path);
+        }
+
+        for (let hour = 0; hour < 24; hour++) {
+          const angle = hour * 15;
+          const isMajor = hour % 2 === 0;
+          const p1 = polarToCartesian(cx, cy, 166, angle);
+          const p2 = polarToCartesian(cx, cy, isMajor ? 156 : 160, angle);
+
+          const tick = document.createElementNS(SVG_NS, 'line');
+          tick.setAttribute('x1', p1.x.toFixed(2));
+          tick.setAttribute('y1', p1.y.toFixed(2));
+          tick.setAttribute('x2', p2.x.toFixed(2));
+          tick.setAttribute('y2', p2.y.toFixed(2));
+          tick.setAttribute('stroke', isMajor ? 'var(--dial-tick-major)' : 'var(--dial-tick-minor)');
+          tick.setAttribute('stroke-width', isMajor ? '2' : '1.2');
+          tick.setAttribute('stroke-linecap', 'round');
+          markingsLayer.appendChild(tick);
+
+          if (isMajor) {
+            const pos = polarToCartesian(cx, cy, 140, angle);
+            const txt = document.createElementNS(SVG_NS, 'text');
+            txt.setAttribute('x', pos.x.toFixed(2));
+            txt.setAttribute('y', pos.y.toFixed(2));
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('dominant-baseline', 'central');
+            txt.setAttribute('font-size', hour === 0 || hour === 12 ? '17' : '14.5');
+            txt.setAttribute('font-weight', hour === 0 || hour === 12 ? '800' : '700');
+            txt.setAttribute('fill', 'var(--dial-numeral)');
+            txt.textContent = String(hour);
+            markingsLayer.appendChild(txt);
+          }
+        }
+
+        // Mond bei 0 Uhr (oben)
+        const moonPos = polarToCartesian(cx, cy, 120, 0);
+        const moon = document.createElementNS(SVG_NS, 'g');
+        moon.setAttribute('transform', `translate(${(moonPos.x - 9).toFixed(2)}, ${(moonPos.y - 9).toFixed(2)})`);
+        moon.innerHTML = `<path d="M12.5 3.2A6.5 6.5 0 1 0 15.8 14.5 5.2 5.2 0 0 1 12.5 3.2Z" fill="var(--moon-fill)" stroke="var(--moon-stroke)" stroke-width="1.1" stroke-linejoin="round"/>`;
+        markingsLayer.appendChild(moon);
+
+        // Sonne bei 12 Uhr (unten)
+        const sunPos = polarToCartesian(cx, cy, 118, 180);
+        const sun = document.createElementNS(SVG_NS, 'g');
+        sun.setAttribute('transform', `translate(${(sunPos.x - 10).toFixed(2)}, ${(sunPos.y - 10).toFixed(2)})`);
+        sun.innerHTML = `
+          <circle cx="10" cy="10" r="4.3" fill="var(--sun-fill)" stroke="var(--sun-stroke)" stroke-width="1.1"/>
+          <g stroke="var(--sun-stroke)" stroke-width="1.5" stroke-linecap="round">
+            <line x1="10" y1="1.8" x2="10" y2="3.6"/>
+            <line x1="10" y1="16.4" x2="10" y2="18.2"/>
+            <line x1="1.8" y1="10" x2="3.6" y2="10"/>
+            <line x1="16.4" y1="10" x2="18.2" y2="10"/>
+            <line x1="4.2" y1="4.2" x2="5.5" y2="5.5"/>
+            <line x1="14.5" y1="14.5" x2="15.8" y2="15.8"/>
+            <line x1="15.8" y1="4.2" x2="14.5" y2="5.5"/>
+            <line x1="5.5" y1="14.5" x2="4.2" y2="15.8"/>
+          </g>
+        `;
+        markingsLayer.appendChild(sun);
+      }
+
+      // =====================================================================
+      // Drag-to-Paint Interaktion
+      // =====================================================================
+      function getActiveDevice() {
+        return devices.find((d) => d.id === activeDeviceId) || devices[0];
+      }
+
+      function getPinFromEvent(e) {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        if (el && el.classList && el.classList.contains('pin-segment')) {
+          return parseInt(el.getAttribute('data-pin-index'), 10);
+        }
+        return null;
+      }
+
+      function applyPin(idx, state) {
+        const dev = getActiveDevice();
+        liveReadout.textContent = `${formatPinInterval(idx)} → ${state ? 'EIN' : 'AUS'}`;
+        if (dev.pins[idx] !== state) {
+          dev.pins[idx] = state;
+          dirtyIds.add(dev.id);
+          const el = pinsLayer.querySelector(`[data-pin-index="${idx}"]`);
+          if (el) {
+            el.classList.toggle('is-on', state);
+            el.classList.toggle('is-off', !state);
+          }
+          updateSummary();
+          renderTabs();
+          unsavedPill.classList.remove('hidden');
+          saveBtn.classList.add('has-unsaved');
+        }
+      }
+
+      function paintSmooth(fromIdx, toIdx, state) {
+        if (fromIdx === null || fromIdx === toIdx) {
+          applyPin(toIdx, state);
+          return;
+        }
+        const cw = (toIdx - fromIdx + TOTAL_PINS) % TOTAL_PINS;
+        const ccw = (fromIdx - toIdx + TOTAL_PINS) % TOTAL_PINS;
+        if (cw <= 6) {
+          for (let s = 1; s <= cw; s++) applyPin((fromIdx + s) % TOTAL_PINS, state);
+        } else if (ccw <= 6) {
+          for (let s = 1; s <= ccw; s++) applyPin((fromIdx - s + TOTAL_PINS) % TOTAL_PINS, state);
+        } else {
+          applyPin(toIdx, state);
+        }
+      }
+
+      dialSvg.addEventListener('pointerdown', (e) => {
+        const idx = getPinFromEvent(e);
+        if (idx === null) return;
+        e.preventDefault();
+        isDragging = true;
+        paintMode = !getActiveDevice().pins[idx];
+        lastPaintedIdx = idx;
+        toastBanner.classList.add('hidden');
+        applyPin(idx, paintMode);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        const idx = getPinFromEvent(e);
+        if (idx !== null && !isDragging) {
+          const on = getActiveDevice().pins[idx];
+          liveReadout.textContent = `${formatPinInterval(idx)} (${on ? 'EIN' : 'AUS'})`;
+        }
+        if (!isDragging || idx === null) return;
+        paintSmooth(lastPaintedIdx, idx, paintMode);
+        lastPaintedIdx = idx;
+      });
+
+      const endDrag = () => {
+        isDragging = false;
+        lastPaintedIdx = null;
+      };
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+
+      // =====================================================================
+      // Klartext-Zusammenfassung & Rendering
+      // =====================================================================
+      function extractTimeBlocks(pins) {
+        if (pins.every(Boolean)) return [{ startMin: 0, endMin: 1440 }];
+        if (pins.every((v) => !v)) return [];
+        const blocks = [];
+        let start = null;
+        for (let i = 0; i < TOTAL_PINS; i++) {
+          if (pins[i] && start === null) start = i * 30;
+          else if (!pins[i] && start !== null) {
+            blocks.push({ startMin: start, endMin: i * 30 });
+            start = null;
+          }
+        }
+        if (start !== null) blocks.push({ startMin: start, endMin: 1440 });
+        if (blocks.length >= 2 && blocks[0].startMin === 0 && blocks[blocks.length - 1].endMin === 1440) {
+          const first = blocks.shift();
+          const last = blocks.pop();
+          blocks.push({ startMin: last.startMin, endMin: first.endMin });
+        }
+        return blocks;
+      }
+
+      function updateSummary() {
+        const dev = getActiveDevice();
+        summaryDeviceName.textContent = dev.name;
+        const blocks = extractTimeBlocks(dev.pins);
+        if (blocks.length === 0) {
+          summaryText.textContent = 'Keine automatische Schaltzeit (dauerhaft AUS).';
+        } else if (blocks.length === 1 && blocks[0].startMin === 0 && blocks[0].endMin === 1440) {
+          summaryText.textContent = 'Dauerhaft eingeschaltet (00:00 bis 24:00 Uhr).';
+        } else {
+          const parts = blocks.map((b) => `${formatMinutes(b.startMin)} bis ${formatMinutes(b.endMin)} Uhr`);
+          if (parts.length === 1) {
+            summaryText.textContent = `Eingeschaltet von ${parts[0]}`;
+          } else {
+            const last = parts.pop();
+            summaryText.textContent = `Eingeschaltet von ${parts.join(', ')} und ${last}`;
+          }
+        }
+      }
+
+      function renderTabs() {
+        tabsEl.innerHTML = '';
+        for (const dev of devices) {
+          const selected = dev.id === activeDeviceId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `device-tab${selected ? ' is-selected' : ''}`;
+          btn.setAttribute('aria-pressed', String(selected));
+
+          btn.innerHTML = `
+            <span class="tab-left">
+              <span class="status-dot${dev.isOnNow ? ' is-on' : ''}"></span>
+              <span class="device-name"></span>
+            </span>
+            <span class="tab-right">
+              <span class="status-chip${dev.isOnNow ? ' is-on' : ''}">${dev.isOnNow ? 'EIN' : 'AUS'}</span>
+              ${dirtyIds.has(dev.id) ? '<span class="dirty-dot" title="Nicht gespeichert"></span>' : ''}
+            </span>
+          `;
+          btn.querySelector('.device-name').textContent = dev.name;
+          btn.addEventListener('click', () => {
+            activeDeviceId = dev.id;
+            toastBanner.classList.add('hidden');
+            renderAll();
+          });
+          tabsEl.appendChild(btn);
+        }
+      }
+
+      function renderAll() {
+        const dev = getActiveDevice();
+        renderTabs();
+
+        pinsLayer.querySelectorAll('.pin-segment').forEach((el, i) => {
+          const on = Boolean(dev.pins[i]);
+          el.classList.toggle('is-on', on);
+          el.classList.toggle('is-off', !on);
+        });
+
+        centerCap.classList.toggle('is-lit', dev.isOnNow);
+        manualBtn.classList.toggle('is-on', dev.isOnNow);
+        manualBtn.setAttribute('aria-pressed', String(dev.isOnNow));
+        powerState.textContent = dev.isOnNow ? 'LICHT AN' : 'LICHT AUS';
+        powerSub.textContent = dev.isOnNow ? 'Tippen für AUS' : 'Tippen für EIN';
+
+        const isDirty = dirtyIds.has(dev.id);
+        unsavedPill.classList.toggle('hidden', !isDirty);
+        saveBtn.classList.toggle('has-unsaved', isDirty);
+        updateSummary();
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const h = now.getHours();
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+        digitalClockEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        const angle = ((h * 60 + m + s / 60) / 1440) * 360;
+        timeHand.setAttribute('transform', `rotate(${angle.toFixed(2)}, 250, 250)`);
+      }
+
+      function showToast(title, detail) {
+        toastTitle.textContent = title;
+        toastDetail.textContent = detail;
+        toastBanner.classList.remove('hidden');
+      }
+
+      manualBtn.addEventListener('click', () => {
+        const dev = getActiveDevice();
+        dev.isOnNow = !dev.isOnNow;
+        renderAll();
+        showToast(
+          `${dev.name}: Sofort ${dev.isOnNow ? 'EINGESCHALTET' : 'AUSGESCHALTET'}`,
+          'Demo-Simulation – in der echten App wird das Shelly-Relais direkt geschaltet.'
+        );
+      });
+
+      clearAllBtn.addEventListener('click', () => {
+        const dev = getActiveDevice();
+        dev.pins.fill(false);
+        dirtyIds.add(dev.id);
+        toastBanner.classList.add('hidden');
+        renderAll();
+      });
+
+      resetDefaultBtn.addEventListener('click', () => {
+        const dev = getActiveDevice();
+        dev.pins = createScheduleArray(dev.defaultRanges);
+        dirtyIds.add(dev.id);
+        toastBanner.classList.add('hidden');
+        renderAll();
+      });
+
+      saveBtn.addEventListener('click', () => {
+        const dev = getActiveDevice();
+        dirtyIds.delete(dev.id);
+        renderAll();
+        showToast(
+          `Zeitplan für „${dev.name}“ gespeichert!`,
+          'Demo-Modus – die geänderten Schaltzeiten wurden übernommen.'
+        );
+      });
+
+      // Start
+      let initialTheme = 'dark';
+      try {
+        const saved = localStorage.getItem('licht-an-demo-theme');
+        if (saved === 'light' || saved === 'dark') initialTheme = saved;
+      } catch {
+        // Ignorieren
+      }
+      applyTheme(initialTheme);
+      buildDial();
+      renderAll();
+      updateClock();
+      setInterval(updateClock, 10000);
+    })();
+  </script>
+</body>
+</html>

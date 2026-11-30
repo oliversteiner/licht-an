@@ -2,9 +2,14 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#ECE8DF">
-  <title>Geräte verwalten – Shelly 24h Zeitschaltuhr</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Licht an">
+  <title>Geräte verwalten – Licht an</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/admin.css">
@@ -92,6 +97,79 @@
       </div>
 
       <div id="configured-devices-list" class="device-cards"></div>
+    </section>
+
+    <!-- Abschnitt 3: Design / Erscheinungsbild & Apple Web-App-Icon -->
+    <section class="admin-section" aria-labelledby="theme-heading">
+      <div class="section-head">
+        <h2 id="theme-heading" class="section-title">3. Design &amp; Web-App (Mac / iPhone)</h2>
+        <p class="section-desc">
+          Wähle das Standard-Design für die Zeitschaltuhr. Im Modern-Theme kann zusätzlich direkt oben zwischen Hell und Dunkel gewechselt werden.
+        </p>
+      </div>
+
+      <div class="theme-picker" role="radiogroup" aria-label="Standard-Design auswählen">
+        <label class="theme-card">
+          <input type="radio" name="app-theme" value="modern-dark">
+          <span class="theme-preview preview-modern-dark" aria-hidden="true"></span>
+          <span class="theme-card-title">Modern Dunkel</span>
+          <span class="theme-card-sub">Schiefer &amp; Warmgold</span>
+        </label>
+        <label class="theme-card">
+          <input type="radio" name="app-theme" value="modern-light">
+          <span class="theme-preview preview-modern-light" aria-hidden="true"></span>
+          <span class="theme-card-title">Modern Hell</span>
+          <span class="theme-card-sub">Klar &amp; modern</span>
+        </label>
+        <label class="theme-card">
+          <input type="radio" name="app-theme" value="classic">
+          <span class="theme-preview preview-classic" aria-hidden="true"></span>
+          <span class="theme-card-title">Klassik</span>
+          <span class="theme-card-sub">Mechanische Schaltuhr</span>
+        </label>
+      </div>
+
+      <div class="webapp-install-tip">
+        <img src="/icons/apple-touch-icon.png" alt="App-Icon Licht an" class="webapp-icon-preview" width="56" height="56">
+        <div class="webapp-tip-text">
+          <strong>Als App auf iPhone &amp; Mac speichern:</strong>
+          <span>
+            <strong>iPhone (Safari):</strong> Teilen-Symbol → <em>„Zum Home-Bildschirm“</em>.<br>
+            <strong>Mac (Safari):</strong> Menü <em>Ablage → „Zum Dock hinzufügen…“</em>.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abschnitt 4: JSON Export & Import (Sicherung) -->
+    <section class="admin-section" aria-labelledby="backup-heading">
+      <div class="section-head">
+        <h2 id="backup-heading" class="section-title">4. Sicherung (JSON Export &amp; Import)</h2>
+        <p class="section-desc">
+          Speichere alle Geräte, Namen, Standardzeiten und Schaltpläne als JSON-Datei oder stelle eine bestehende JSON-Datei wieder her.
+        </p>
+      </div>
+
+      <div class="backup-actions">
+        <a id="export-json-btn" href="/api/admin/export" download class="btn btn-secondary backup-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          <span>JSON exportieren</span>
+        </a>
+
+        <button id="import-json-btn" type="button" class="btn btn-secondary backup-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"></path>
+          </svg>
+          <span id="import-json-label">JSON importieren</span>
+        </button>
+
+        <input id="import-json-input" type="file" accept=".json,application/json" class="sr-only" aria-label="JSON-Datei auswählen">
+      </div>
+      <p class="backup-hint">
+        Unterstützt exportierte Sicherungen sowie direkte <code>config.json</code>- und <code>schedules.json</code>-Dateien.
+      </p>
     </section>
 
     <!-- Bestätigungs- / Fehler-Banner -->

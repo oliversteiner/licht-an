@@ -79,6 +79,8 @@ Die Shelly-Steckdosen werden zentral in `config.json` gepflegt (statische DHCP-L
 | `/api/schedules` | `GET` | Gibt die aktuelle `schedules.json` (Geräte, IPs, `isOnNow`, `pins[48]`) zurück |
 | `/api/sync` | `POST` | Body `{ deviceId, pins }`: Speichert 48 Pins und synchronisiert Cron-Jobs auf den Shelly |
 | `/api/toggle` | `POST` | Body `{ deviceId, on }`: Schaltet das Relais sofort um und speichert `isOnNow` |
+| `/api/admin/export` | `GET` | Exportiert alle Geräte, Einstellungen und 48-Pin-Zeitpläne als JSON-Download |
+| `/api/admin/import` | `POST` | Importiert eine Sicherung, `config.json` oder `schedules.json` |
 | `/api/health` | `GET` | Healthcheck (`{ status: "ok" }`) |
 
 ---

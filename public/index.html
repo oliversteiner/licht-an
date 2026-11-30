@@ -1,31 +1,71 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="modern-dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#ECE8DF">
-  <title>Weihnachtsbeleuchtung – 24h Zeitschaltuhr</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090D16" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Licht an">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="meta-apple-status-bar">
+  <title>Licht an – 24h Zeitschaltuhr</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <main class="chassis" aria-label="24-Stunden-Zeitschaltuhr">
-    <!-- Dekorative Gehäuseschrauben in den Ecken -->
+    <!-- Dekorative Gehäuseschrauben (nur im Klassik-Theme sichtbar) -->
     <div class="screw-head screw-tl" aria-hidden="true"></div>
     <div class="screw-head screw-tr" aria-hidden="true"></div>
     <div class="screw-head screw-bl" aria-hidden="true"></div>
     <div class="screw-head screw-br" aria-hidden="true"></div>
 
-    <!-- Kopfbereich -->
+    <!-- Kopfbereich: Klassik (zentriert) vs. Modern (kompakte Topbar mit Hell/Dunkel-Schalter) -->
     <header class="app-header">
-      <div class="badge-pill">
-        <span class="badge-dot" aria-hidden="true"></span>
-        <span>Weihnachtsbeleuchtung Steuerung</span>
+      <div class="classic-head">
+        <div class="badge-pill">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span>Weihnachtsbeleuchtung Steuerung</span>
+        </div>
+        <h1 class="app-title">Zeitschaltuhr</h1>
+        <p class="app-subtitle">
+          Einfach mit dem Finger oder der Maus über die Felder streichen
+        </p>
       </div>
-      <h1 class="app-title">Zeitschaltuhr</h1>
-      <p class="app-subtitle">
-        Einfach mit dem Finger oder der Maus über die Felder streichen
-      </p>
+
+      <div class="modern-topbar">
+        <div class="modern-brand">
+          <div class="modern-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+          <div class="modern-brand-text">
+            <h1 class="modern-title">Licht an</h1>
+            <span class="modern-sub">24h Zeitschaltuhr</span>
+          </div>
+        </div>
+
+        <div class="theme-switch" role="group" aria-label="Darstellung wählen">
+          <button id="theme-light-btn" type="button" class="theme-opt" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <span>Hell</span>
+          </button>
+          <button id="theme-dark-btn" type="button" class="theme-opt is-active" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"></path>
+            </svg>
+            <span>Dunkel</span>
+          </button>
+        </div>
+      </div>
     </header>
 
     <!-- Dynamische Geräte-Auswahl (Tabs) -->
@@ -33,17 +73,21 @@
 
     <!-- Legende & Live-Anzeige des berührten 30-Minuten-Segments -->
     <div class="legend-bar">
-      <div class="legend-item">
-        <span class="legend-swatch swatch-on" aria-hidden="true"></span>
-        <span>Reingedrückt = <strong>EIN</strong> (30 Min.)</span>
-      </div>
-      <div class="legend-item">
-        <span class="legend-swatch swatch-off" aria-hidden="true"></span>
-        <span>Draußen = <strong>AUS</strong> (30 Min.)</span>
+      <div class="legend-items-group">
+        <div class="legend-item">
+          <span class="legend-swatch swatch-on" aria-hidden="true"></span>
+          <span class="legend-label-full">Reingedrückt = <strong>EIN</strong> (30 Min.)</span>
+          <span class="legend-label-short"><strong>EIN</strong></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch swatch-off" aria-hidden="true"></span>
+          <span class="legend-label-full">Draußen = <strong>AUS</strong> (30 Min.)</span>
+          <span class="legend-label-short"><strong>AUS</strong></span>
+        </div>
       </div>
       <div class="live-slot-pill" aria-live="polite">
         <span class="live-slot-prefix">30-Min-Raster:</span>
-        <span id="live-slot-readout" class="live-slot-value">Wischen oder Tippen</span>
+        <span id="live-slot-readout" class="live-slot-value">Über den Ring streichen</span>
       </div>
     </div>
 
@@ -57,30 +101,30 @@
         </defs>
 
         <!-- Äußerer Skalenring Hintergrund -->
-        <circle cx="250" cy="250" r="244" fill="#F4F1EA" stroke="#C5BEB0" stroke-width="2" />
+        <circle cx="250" cy="250" r="244" class="dial-outer-circle" />
 
         <!-- 48 interaktive Pin-Segmente (per JS erzeugt) -->
         <g id="pins-layer"></g>
 
         <!-- Inneres Zifferblatt mit Stundenzahlen & Tag/Nacht-Symbolen -->
-        <circle cx="250" cy="250" r="170" fill="#FAF8F4" stroke="#B8B0A0" stroke-width="2.5" />
+        <circle cx="250" cy="250" r="170" class="dial-inner-circle" />
         <g id="markings-layer"></g>
 
         <!-- Aktueller roter Uhrzeitzeiger -->
         <g id="current-time-hand" filter="url(#hand-shadow)">
-          <line x1="250" y1="250" x2="250" y2="86" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
-          <polygon points="250,74 243,89 257,89" fill="#DC2626" />
+          <line x1="250" y1="250" x2="250" y2="86" class="hand-line" stroke-width="4" stroke-linecap="round" />
+          <polygon points="250,74 243,89 257,89" class="hand-tip" />
         </g>
       </svg>
 
       <!-- Zentrales Bedienelement: Digitaluhr & Sofort-Schalter -->
       <div class="center-cap-overlay">
-        <div class="center-cap">
+        <div id="center-cap" class="center-cap">
           <span class="clock-label">Aktuelle Zeit</span>
           <div id="digital-clock" class="digital-clock">--:--</div>
 
           <button id="manual-toggle-btn" type="button" class="manual-toggle-btn is-off" aria-pressed="false">
-            <span id="manual-btn-state" class="manual-btn-state">LICHT IST AUS</span>
+            <span id="manual-btn-state" class="manual-btn-state">LICHT AUS</span>
             <span id="manual-btn-sub" class="manual-btn-sub">Tippen für EIN</span>
           </button>
         </div>
@@ -90,8 +134,8 @@
     <!-- Klartext-Zusammenfassung -->
     <section class="summary-card" aria-live="polite">
       <div class="summary-header">
-        <span>Eingestellter Zeitplan für <strong id="summary-device-name">…</strong></span>
-        <span id="unsaved-badge" class="unsaved-badge hidden">Noch nicht gespeichert</span>
+        <span>Zeitplan · <strong id="summary-device-name">…</strong></span>
+        <span id="unsaved-badge" class="unsaved-badge hidden">Nicht gespeichert</span>
       </div>
       <p id="schedule-summary-text" class="summary-text">Zeitplan wird geladen…</p>
     </section>

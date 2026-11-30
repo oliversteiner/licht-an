@@ -3,6 +3,7 @@
 (() => {
   // Anwendungszustand
   let devices = [];
+  let selectedTheme = 'modern-dark';
   let discoveredDevices = [];
   let isDirty = false;
   let isSaving = false;
@@ -26,6 +27,17 @@
   const feedbackIcon = document.getElementById('admin-feedback-icon');
   const feedbackTitle = document.getElementById('admin-feedback-title');
   const feedbackDetail = document.getElementById('admin-feedback-detail');
+  const exportJsonBtn = document.getElementById('export-json-btn');
+  const importJsonBtn = document.getElementById('import-json-btn');
+  const importJsonLabel = document.getElementById('import-json-label');
+  const importJsonInput = document.getElementById('import-json-input');
+  const themeRadios = document.querySelectorAll('input[name="app-theme"]');
+
+  function syncThemeRadios() {
+    themeRadios.forEach((radio) => {
+      radio.checked = radio.value === selectedTheme;
+    });
+  }
 
   // =========================================================================
   // Hilfsfunktionen
@@ -138,6 +150,11 @@
         _testState: null,
       }));
 
+      if (typeof data.theme === 'string') {
+        selectedTheme = data.theme;
+      }
+      syncThemeRadios();
+
       if (!subnetInput.value && Array.isArray(data.detectedSubnets) && data.detectedSubnets.length > 0) {
         subnetInput.value = data.detectedSubnets[0];
       }
@@ -188,11 +205,26 @@
       const res = await fetch('/api/admin/devices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ devices: payload }),
+        body: JSON.stringify({ theme: selectedTheme, devices: payload }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.error || `HTTP ${res.status}`);
+      }
+
+      if (typeof data.theme === 'string') {
+        selectedTheme = data.theme;
+        syncThemeRadios();
+        // Lokalen Hell/Dunkel-Override zurücksetzen, damit die neue Admin-Auswahl sofort greift
+        try {
+          if (selectedTheme === 'classic') {
+            localStorage.removeItem('licht-an-modern-variant');
+          } else {
+            localStorage.setItem('licht-an-modern-variant', selectedTheme);
+          }
+        } catch {
+          // Ignorieren
+        }
       }
 
       devices = (data.devices || []).map((d) => ({
@@ -801,6 +833,64 @@
     });
   }
 
+  async function handleJsonImportFile(file) {
+    if (!file) return;
+
+    importJsonBtn.disabled = true;
+    importJsonLabel.textContent = 'Wird importiert…';
+    hideFeedback();
+
+    try {
+      const text = await file.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw new Error('Die ausgewählte Datei enthält kein gültiges JSON.');
+      }
+
+      const res = await fetch('/api/admin/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+
+      devices = (data.devices || []).map((d) => ({
+        id: d.id,
+        name: d.name,
+        ip: d.ip,
+        generation: d.generation === 1 ? 1 : 2,
+        switchId: Number.isInteger(d.switchId) ? d.switchId : 0,
+        defaultRanges: Array.isArray(d.defaultRanges)
+          ? d.defaultRanges.map((r) => [...r])
+          : [],
+        _testMsg: null,
+        _testState: null,
+      }));
+
+      setDirty(false);
+      renderConfiguredDevices();
+      renderDiscoveredDevices();
+
+      showFeedback(
+        'success',
+        `JSON erfolgreich importiert (${devices.length} Gerät${devices.length === 1 ? '' : 'e'})!`,
+        `„${file.name}“ wurde in config.json und schedules.json übernommen.`,
+        true
+      );
+    } catch (err) {
+      showFeedback('error', 'Import fehlgeschlagen', err.message);
+    } finally {
+      importJsonBtn.disabled = false;
+      importJsonLabel.textContent = 'JSON importieren';
+      importJsonInput.value = '';
+    }
+  }
+
   // =========================================================================
   // Event-Listener & Start
   // =========================================================================
@@ -814,6 +904,39 @@
         runDirectProbe();
       }
     });
+
+    themeRadios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (radio.checked) {
+          selectedTheme = radio.value;
+          setDirty(true);
+        }
+      });
+    });
+
+    if (exportJsonBtn) {
+      exportJsonBtn.addEventListener('click', () => {
+        if (isDirty) {
+          showFeedback(
+            'warning',
+            'Export gestartet (gespeicherter Stand)',
+            'Hinweis: Noch nicht gespeicherte Änderungen oben sind im Export noch nicht enthalten – bei Bedarf zuerst auf „Änderungen speichern“ tippen.'
+          );
+        }
+      });
+    }
+
+    if (importJsonBtn && importJsonInput) {
+      importJsonBtn.addEventListener('click', () => {
+        importJsonInput.click();
+      });
+      importJsonInput.addEventListener('change', () => {
+        const file = importJsonInput.files && importJsonInput.files[0];
+        if (file) {
+          handleJsonImportFile(file);
+        }
+      });
+    }
 
     addManualBtn.addEventListener('click', () => {
       const newId = nextDeviceId();

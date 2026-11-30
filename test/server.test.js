@@ -230,11 +230,22 @@ test('End-to-End API mit Mock-Shelly Gen2, Gen1 und Offline-Gerät', async () =>
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    // 1. GET / liefert HTML aus
+    // 1. GET / liefert HTML aus, Manifest & Apple-Icon erreichbar
     const htmlRes = await fetch(`${baseUrl}/`);
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
     assert.match(html, /Zeitschaltuhr/);
+    assert.match(html, /apple-touch-icon/);
+
+    const manifestRes = await fetch(`${baseUrl}/manifest.webmanifest`);
+    assert.equal(manifestRes.status, 200);
+    assert.match(manifestRes.headers.get('content-type') || '', /application\/manifest\+json/);
+    const manifest = await manifestRes.json();
+    assert.equal(manifest.short_name, 'Licht an');
+
+    const iconRes = await fetch(`${baseUrl}/icons/apple-touch-icon.png`);
+    assert.equal(iconRes.status, 200);
+    assert.match(iconRes.headers.get('content-type') || '', /image\/png/);
 
     // 2. GET /api/schedules liefert initialisierte 3 Geräte
     const schedRes = await fetch(`${baseUrl}/api/schedules`);
@@ -416,17 +427,19 @@ test('End-to-End API mit Mock-Shelly Gen2, Gen1 und Offline-Gerät', async () =>
     const saveAdminRes = await fetch(`${baseUrl}/api/admin/devices`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ devices: updatedList }),
+      body: JSON.stringify({ theme: 'modern-light', devices: updatedList }),
     });
     assert.equal(saveAdminRes.status, 200);
 
     // Überprüfen: config.json und schedules.json aktualisiert, bestehende Pins von ID 0 erhalten
     const savedConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    assert.equal(savedConfig.theme, 'modern-light');
     assert.equal(savedConfig.devices[0].name, 'Schwibbogen Wohnzimmer');
     assert.equal(savedConfig.devices[2].name, 'Stern Küche');
 
     const afterSchedRes = await fetch(`${baseUrl}/api/schedules`);
     const afterSched = await afterSchedRes.json();
+    assert.equal(afterSched.theme, 'modern-light');
     assert.equal(afterSched.devices[0].name, 'Schwibbogen Wohnzimmer');
     assert.deepEqual(afterSched.devices[0].pins, newPins);
     assert.equal(afterSched.devices.length, 3);
@@ -439,6 +452,59 @@ test('End-to-End API mit Mock-Shelly Gen2, Gen1 und Offline-Gerät', async () =>
       body: JSON.stringify({ devices: [{ id: 0, name: '   ', ip: '192.168.1.10' }] }),
     });
     assert.equal(badAdminRes.status, 400);
+
+    // 10. JSON Export & Import (inkl. 48-Pin-Zeitpläne & config.json-Format)
+    const expRes = await fetch(`${baseUrl}/api/admin/export`);
+    assert.equal(expRes.status, 200);
+    assert.match(expRes.headers.get('content-disposition') || '', /attachment; filename="licht-an-backup-/);
+    const exportedBackup = await expRes.json();
+    assert.equal(exportedBackup.version, 1);
+    assert.equal(exportedBackup.devices.length, 3);
+    assert.deepEqual(exportedBackup.devices[0].pins, newPins);
+
+    // Backup leicht anpassen und wieder importieren
+    const customPins = createScheduleArray([[19, 0, 22, 0]]);
+    exportedBackup.devices[0].name = 'Importiertes Fenster';
+    exportedBackup.devices[0].pins = customPins;
+
+    const impRes = await fetch(`${baseUrl}/api/admin/import`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(exportedBackup),
+    });
+    assert.equal(impRes.status, 200);
+    const impBody = await impRes.json();
+    assert.equal(impBody.status, 'ok');
+    assert.equal(impBody.importedCount, 3);
+
+    // Prüfen, dass Name + benutzerdefinierte Pins in config.json & schedules.json angekommen sind
+    const cfgAfterImport = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    assert.equal(cfgAfterImport.devices[0].name, 'Importiertes Fenster');
+    const schedAfterImport = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+    assert.equal(schedAfterImport.devices[0].name, 'Importiertes Fenster');
+    assert.deepEqual(schedAfterImport.devices[0].pins, customPins);
+
+    // Auch reines Geräte-Array ohne pins (config.json-Stil) funktioniert
+    const rawImportRes = await fetch(`${baseUrl}/api/admin/import`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([
+        { id: 0, name: 'Nur Config', ip: '192.168.1.200', defaultRanges: [[18, 0, 20, 0]] },
+      ]),
+    });
+    assert.equal(rawImportRes.status, 200);
+    const rawImportBody = await rawImportRes.json();
+    assert.equal(rawImportBody.devices.length, 1);
+    assert.equal(rawImportBody.devices[0].pins[36], true); // 18:00
+    assert.equal(rawImportBody.devices[0].pins[40], false); // 20:00
+
+    // Ungültiges Import-JSON liefert 400
+    const badImportRes = await fetch(`${baseUrl}/api/admin/import`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ devices: [] }),
+    });
+    assert.equal(badImportRes.status, 400);
   } finally {
     app.stopTimers();
     await new Promise((resolve) => app.server.close(resolve));

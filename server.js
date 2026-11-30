@@ -21,6 +21,7 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml; charset=utf-8',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
@@ -193,17 +194,21 @@ function createAppServer(options = {}) {
         return;
       }
 
-      // Aktuelle Geräteliste & Zeitpläne liefern
+      // Aktuelle Geräteliste, Theme & Zeitpläne liefern
       if (req.method === 'GET' && url.pathname === '/api/schedules') {
         const state = store.load();
-        sendJson(res, 200, state);
+        sendJson(res, 200, {
+          ...state,
+          theme: store.config.theme,
+        });
         return;
       }
 
-      // Admin: Aktuelle Konfiguration & erkannte lokale Subnetze liefern
+      // Admin: Aktuelle Konfiguration, Theme & erkannte lokale Subnetze liefern
       if (req.method === 'GET' && url.pathname === '/api/admin/config') {
         const state = store.load();
         sendJson(res, 200, {
+          theme: store.config.theme,
           devices: state.devices,
           detectedSubnets: getLocalSubnets(),
         });
@@ -240,16 +245,19 @@ function createAppServer(options = {}) {
         return;
       }
 
-      // Admin: Geräteliste (Namen, IPs, Generation, Standardzeiten, Reihenfolge) speichern
+      // Admin: Geräteliste (Namen, IPs, Generation, Standardzeiten, Reihenfolge) & Theme speichern
       if (
         (req.method === 'POST' || req.method === 'PUT') &&
         url.pathname === '/api/admin/devices'
       ) {
         const body = await readJsonBody(req);
         try {
-          const nextState = store.updateDevices(body.devices);
+          const nextState = store.updateDevices(body.devices, {
+            theme: body.theme,
+          });
           sendJson(res, 200, {
             status: 'ok',
+            theme: store.config.theme,
             devices: nextState.devices,
           });
         } catch (validationErr) {

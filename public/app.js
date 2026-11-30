@@ -7,10 +7,12 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const isDevMode = new URLSearchParams(window.location.search).get('dev') === '1';
+  const queryTheme = new URLSearchParams(window.location.search).get('theme');
 
   // Anwendungszustand
   let devices = [];
   let activeDeviceId = null;
+  let serverTheme = 'modern-dark';
   const dirtyDeviceIds = new Set();
 
   // Interaktions-State für Drag-to-Paint
@@ -21,6 +23,12 @@
   let isToggling = false;
 
   // DOM-Referenzen
+  const htmlEl = document.documentElement;
+  const metaThemeColor = document.getElementById('meta-theme-color');
+  const metaAppleStatusBar = document.getElementById('meta-apple-status-bar');
+  const themeLightBtn = document.getElementById('theme-light-btn');
+  const themeDarkBtn = document.getElementById('theme-dark-btn');
+  const centerCapEl = document.getElementById('center-cap');
   const deviceTabsEl = document.getElementById('device-tabs');
   const dialSvg = document.getElementById('dial-svg');
   const pinsLayer = document.getElementById('pins-layer');
@@ -47,6 +55,61 @@
   const devJobInfo = document.getElementById('dev-job-info');
   const rpcPreviewCode = document.getElementById('rpc-preview-code');
   const copyRpcBtn = document.getElementById('copy-rpc-btn');
+
+  // =========================================================================
+  // Theme-Steuerung (Klassik / Modern Hell / Modern Dunkel)
+  // =========================================================================
+
+  function applyTheme(theme) {
+    const valid =
+      theme === 'classic' || theme === 'modern-light' || theme === 'modern-dark'
+        ? theme
+        : 'modern-dark';
+
+    htmlEl.setAttribute('data-theme', valid);
+
+    if (metaThemeColor) {
+      const color =
+        valid === 'modern-dark' ? '#090D16' : valid === 'modern-light' ? '#F1F5F9' : '#ECE8DF';
+      metaThemeColor.setAttribute('content', color);
+    }
+    if (metaAppleStatusBar) {
+      metaAppleStatusBar.setAttribute(
+        'content',
+        valid === 'modern-dark' ? 'black-translucent' : 'default'
+      );
+    }
+
+    if (themeLightBtn && themeDarkBtn) {
+      const isLight = valid === 'modern-light';
+      themeLightBtn.classList.toggle('is-active', isLight);
+      themeLightBtn.setAttribute('aria-pressed', String(isLight));
+      themeDarkBtn.classList.toggle('is-active', !isLight);
+      themeDarkBtn.setAttribute('aria-pressed', String(!isLight));
+    }
+  }
+
+  function resolveInitialTheme(configuredTheme) {
+    if (
+      queryTheme === 'classic' ||
+      queryTheme === 'modern-light' ||
+      queryTheme === 'modern-dark'
+    ) {
+      return queryTheme;
+    }
+    if (configuredTheme === 'classic') {
+      return 'classic';
+    }
+    try {
+      const localVariant = localStorage.getItem('licht-an-modern-variant');
+      if (localVariant === 'modern-light' || localVariant === 'modern-dark') {
+        return localVariant;
+      }
+    } catch {
+      // Ignorieren
+    }
+    return configuredTheme === 'modern-light' ? 'modern-light' : 'modern-dark';
+  }
 
   // =========================================================================
   // Zeit- und Zeitplan-Hilfsfunktionen
@@ -245,7 +308,7 @@
       tick.setAttribute('y1', pStart.y.toFixed(2));
       tick.setAttribute('x2', pEnd.x.toFixed(2));
       tick.setAttribute('y2', pEnd.y.toFixed(2));
-      tick.setAttribute('stroke', isMajor ? '#44403C' : '#A8A29E');
+      tick.setAttribute('stroke', isMajor ? 'var(--dial-tick-major)' : 'var(--dial-tick-minor)');
       tick.setAttribute('stroke-width', isMajor ? '2.2' : '1.2');
       tick.setAttribute('stroke-linecap', 'round');
       markingsLayer.appendChild(tick);
@@ -259,7 +322,7 @@
         text.setAttribute('dominant-baseline', 'central');
         text.setAttribute('font-size', hour === 0 || hour === 12 ? '17.5' : '15');
         text.setAttribute('font-weight', hour === 0 || hour === 12 ? '800' : '700');
-        text.setAttribute('fill', '#231F1B');
+        text.setAttribute('fill', 'var(--dial-numeral)');
         text.textContent = String(hour);
         markingsLayer.appendChild(text);
       }
@@ -271,8 +334,8 @@
     sunGroup.setAttribute('transform', `translate(${(sunPos.x - 10).toFixed(2)}, ${(sunPos.y - 10).toFixed(2)})`);
     sunGroup.setAttribute('aria-hidden', 'true');
     sunGroup.innerHTML = `
-      <circle cx="10" cy="10" r="4.5" fill="#F59E0B" stroke="#D97706" stroke-width="1.2"/>
-      <g stroke="#D97706" stroke-width="1.5" stroke-linecap="round">
+      <circle cx="10" cy="10" r="4.5" fill="var(--sun-fill)" stroke="var(--sun-stroke)" stroke-width="1.2"/>
+      <g stroke="var(--sun-stroke)" stroke-width="1.5" stroke-linecap="round">
         <line x1="10" y1="1.5" x2="10" y2="3.5"/>
         <line x1="10" y1="16.5" x2="10" y2="18.5"/>
         <line x1="1.5" y1="10" x2="3.5" y2="10"/>
@@ -291,7 +354,7 @@
     moonGroup.setAttribute('transform', `translate(${(moonPos.x - 10).toFixed(2)}, ${(moonPos.y - 9).toFixed(2)})`);
     moonGroup.setAttribute('aria-hidden', 'true');
     moonGroup.innerHTML = `
-      <path d="M12.5 3.2A6.5 6.5 0 1 0 15.8 14.5 5.2 5.2 0 0 1 12.5 3.2Z" fill="#6366F1" stroke="#4338CA" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M12.5 3.2A6.5 6.5 0 1 0 15.8 14.5 5.2 5.2 0 0 1 12.5 3.2Z" fill="var(--moon-fill)" stroke="var(--moon-stroke)" stroke-width="1.2" stroke-linejoin="round"/>
     `;
     markingsLayer.appendChild(moonGroup);
   }
@@ -511,15 +574,19 @@
     });
 
     // Zentralen Kippschalter aktualisieren
+    if (centerCapEl) {
+      centerCapEl.classList.toggle('is-lit', Boolean(dev.isOnNow));
+    }
     manualToggleBtn.classList.toggle('is-on', Boolean(dev.isOnNow));
     manualToggleBtn.classList.toggle('is-off', !dev.isOnNow);
     manualToggleBtn.setAttribute('aria-pressed', String(Boolean(dev.isOnNow)));
 
+    const isModern = htmlEl.getAttribute('data-theme') !== 'classic';
     if (dev.isOnNow) {
-      manualBtnState.textContent = 'LICHT IST AN';
+      manualBtnState.textContent = isModern ? 'LICHT AN' : 'LICHT IST AN';
       manualBtnSub.textContent = 'Tippen für AUS';
     } else {
-      manualBtnState.textContent = 'LICHT IST AUS';
+      manualBtnState.textContent = isModern ? 'LICHT AUS' : 'LICHT IST AUS';
       manualBtnSub.textContent = 'Tippen für EIN';
     }
 
@@ -596,6 +663,11 @@
           ? d.pins.map(Boolean)
           : new Array(TOTAL_PINS).fill(false),
       }));
+
+      if (typeof data.theme === 'string') {
+        serverTheme = data.theme;
+        applyTheme(resolveInitialTheme(serverTheme));
+      }
 
       if (activeDeviceId === null || !devices.some((d) => d.id === activeDeviceId)) {
         activeDeviceId = devices[0].id;
@@ -740,6 +812,30 @@
   // =========================================================================
 
   function bindUIEvents() {
+    if (themeLightBtn) {
+      themeLightBtn.addEventListener('click', () => {
+        applyTheme('modern-light');
+        try {
+          localStorage.setItem('licht-an-modern-variant', 'modern-light');
+        } catch {
+          // Ignorieren
+        }
+        renderAll();
+      });
+    }
+
+    if (themeDarkBtn) {
+      themeDarkBtn.addEventListener('click', () => {
+        applyTheme('modern-dark');
+        try {
+          localStorage.setItem('licht-an-modern-variant', 'modern-dark');
+        } catch {
+          // Ignorieren
+        }
+        renderAll();
+      });
+    }
+
     manualToggleBtn.addEventListener('click', handleManualToggle);
 
     clearAllBtn.addEventListener('click', () => {
@@ -827,6 +923,12 @@
         };
       });
 
+      if (typeof data.theme === 'string' && data.theme !== serverTheme) {
+        serverTheme = data.theme;
+        applyTheme(resolveInitialTheme(serverTheme));
+        statusChanged = true;
+      }
+
       if (statusChanged && !isDragging) {
         devices = nextDevices;
         if (!devices.some((d) => d.id === activeDeviceId)) {
@@ -840,6 +942,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    applyTheme(resolveInitialTheme('modern-dark'));
     buildDialSVG();
     setupDialInteractions();
     bindUIEvents();
