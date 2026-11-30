@@ -1,0 +1,4 @@
+node_modules/
+schedules.json
+*.tmp
+.DS_Store

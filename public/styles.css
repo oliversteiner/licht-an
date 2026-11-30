@@ -1,0 +1,911 @@
+/* ==========================================================================
+   Shelly 24h-Zeitschaltuhr – Taktile Senioren-Ergonomie (100 % offline)
+   ========================================================================== */
+
+:root {
+  --bg-page: #E2DDD3;
+  --bg-dot: #CFC7B7;
+
+  --chassis-light: #F7F5F0;
+  --chassis-base: #ECE8DF;
+  --chassis-dark: #DCD6C8;
+  --chassis-border: #C4BBA8;
+
+  --text-strong: #231F1B;
+  --text-body: #44403C;
+  --text-muted: #57534E;
+
+  --pin-on: #F59E0B;
+  --pin-on-stroke: #B45309;
+  --pin-off: #EAE5DA;
+  --pin-off-stroke: #C4BDB0;
+
+  --amber-50: #FFFBEB;
+  --amber-100: #FEF3C7;
+  --amber-200: #FDE68A;
+  --amber-300: #FCD34D;
+  --amber-500: #F59E0B;
+  --amber-600: #D97706;
+  --amber-700: #B45309;
+  --amber-900: #78350F;
+
+  --emerald-50: #ECFDF5;
+  --emerald-500: #10B981;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
+  --emerald-800: #065F46;
+  --emerald-900: #064E3B;
+
+  --red-50: #FEF2F2;
+  --red-600: #DC2626;
+  --red-800: #991B1B;
+
+  --shadow-chassis:
+    0 22px 44px -15px rgba(45, 40, 30, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.92),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.08);
+  --shadow-dial-recess:
+    inset 0 6px 14px rgba(0, 0, 0, 0.16),
+    inset 0 1px 3px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(255, 255, 255, 0.85);
+  --shadow-center-cap:
+    0 8px 18px rgba(0, 0, 0, 0.18),
+    inset 0 2px 2px rgba(255, 255, 255, 0.95);
+  --shadow-tactile-off:
+    0 4px 0 #ABA393,
+    0 6px 12px rgba(0, 0, 0, 0.14);
+  --shadow-tactile-on:
+    0 4px 0 #B45309,
+    0 6px 14px rgba(245, 158, 11, 0.36);
+  --shadow-green-btn:
+    0 5px 0 #047857,
+    0 8px 18px rgba(5, 150, 105, 0.28);
+  --shadow-green-btn-active:
+    0 1px 0 #047857,
+    0 3px 6px rgba(5, 150, 105, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-strong);
+  background-color: var(--bg-page);
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px 12px 32px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Gehäuse (Theben / Brennenstuhl Schaltuhr-Look)
+   ========================================================================== */
+
+.chassis {
+  width: 100%;
+  max-width: 720px;
+  background: linear-gradient(180deg, var(--chassis-light) 0%, var(--chassis-base) 100%);
+  border: 2px solid var(--chassis-border);
+  border-radius: 32px;
+  box-shadow: var(--shadow-chassis);
+  padding: 20px 16px 24px;
+  position: relative;
+}
+
+/* Dekorative Gehäuseschrauben */
+.screw-head {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D5CFC2, #B5AEA0);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.85);
+  position: absolute;
+}
+
+.screw-head::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 1.5px;
+  background: rgba(60, 55, 45, 0.55);
+  transform: translateY(-50%) rotate(-35deg);
+}
+
+.screw-tl { top: 14px; left: 14px; }
+.screw-tr { top: 14px; right: 14px; }
+.screw-bl { bottom: 14px; left: 14px; }
+.screw-br { bottom: 14px; right: 14px; }
+
+/* ==========================================================================
+   Kopfbereich
+   ========================================================================== */
+
+.app-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(214, 209, 198, 0.65);
+  border: 1px solid #C8C0B0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.badge-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber-500);
+}
+
+.app-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  line-height: 1.15;
+}
+
+.app-subtitle {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-body);
+}
+
+/* ==========================================================================
+   Geräte-Auswahl Tabs
+   ========================================================================== */
+
+.device-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.device-tab {
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 2px solid #CFC8BA;
+  background: rgba(245, 243, 238, 0.85);
+  color: var(--text-body);
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.device-tab:hover {
+  background: #FFFFFF;
+}
+
+.device-tab:focus-visible {
+  outline: 3px solid var(--amber-600);
+  outline-offset: 2px;
+}
+
+.device-tab.is-selected {
+  border-color: var(--text-strong);
+  background: #FFFFFF;
+  color: var(--text-strong);
+  box-shadow: 0 4px 12px rgba(40, 35, 25, 0.12), 0 0 0 3px rgba(245, 158, 11, 0.35);
+}
+
+.device-tab-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.status-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #A8A29E;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.status-dot.is-on {
+  background: var(--amber-500);
+  box-shadow: 0 0 9px rgba(245, 158, 11, 0.85);
+}
+
+.device-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.device-tab-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.status-label {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: #E7E5E4;
+  color: #57534E;
+  border: 1px solid #D6D3D1;
+}
+
+.status-label.is-on {
+  background: var(--amber-100);
+  color: var(--amber-900);
+  border-color: var(--amber-300);
+}
+
+.tab-dirty-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber-600);
+}
+
+/* ==========================================================================
+   Legende & Live-Anzeige über der Uhr
+   ========================================================================== */
+
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatch-on {
+  background: var(--pin-on);
+  border: 1.5px solid var(--pin-on-stroke);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.swatch-off {
+  background: var(--pin-off);
+  border: 1.5px solid #A8A29E;
+}
+
+.live-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--amber-50);
+  border: 1.5px solid var(--amber-200);
+  color: var(--text-strong);
+  min-height: 34px;
+}
+
+.live-slot-prefix {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.live-slot-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--amber-900);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   24-Stunden-Zifferblatt (SVG + Mittelkappe)
+   ========================================================================== */
+
+.dial-housing {
+  position: relative;
+  width: 100%;
+  max-width: 448px;
+  margin: 8px auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--chassis-dark);
+  padding: 10px;
+  box-shadow: var(--shadow-dial-recess);
+  border: 1.5px solid var(--chassis-border);
+}
+
+.dial-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pin-segment {
+  cursor: pointer;
+  transition: fill 0.08s ease;
+  transform-origin: 250px 250px;
+}
+
+.pin-segment.is-on {
+  fill: var(--pin-on);
+  stroke: var(--pin-on-stroke);
+  stroke-width: 0.9;
+}
+
+.pin-segment.is-off {
+  fill: var(--pin-off);
+  stroke: var(--pin-off-stroke);
+  stroke-width: 0.9;
+}
+
+.pin-segment:hover {
+  filter: brightness(0.95);
+}
+
+.pin-segment.is-current-slot {
+  stroke-width: 1.6;
+}
+
+/* Zentrale Kappe in der Ringmitte */
+.center-cap-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.center-cap {
+  pointer-events: auto;
+  width: 41%;
+  height: 41%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--chassis-base) 100%);
+  border: 2px solid var(--chassis-border);
+  box-shadow: var(--shadow-center-cap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+}
+
+.clock-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.digital-clock {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  margin: 3px 0 6px;
+}
+
+.manual-toggle-btn {
+  font-family: inherit;
+  cursor: pointer;
+  width: 96%;
+  padding: 8px 6px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+
+.manual-toggle-btn:focus-visible {
+  outline: 3px solid var(--text-strong);
+  outline-offset: 2px;
+}
+
+.manual-toggle-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.manual-toggle-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.manual-toggle-btn.is-on {
+  border-color: var(--amber-700);
+  background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
+  color: #1C1917;
+  box-shadow: var(--shadow-tactile-on);
+}
+
+.manual-toggle-btn.is-off {
+  border-color: #A8A29E;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E7E5E4 100%);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-tactile-off);
+}
+
+.manual-btn-state {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.manual-btn-sub {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.82;
+  line-height: 1.15;
+}
+
+/* ==========================================================================
+   Klartext-Zusammenfassung
+   ========================================================================== */
+
+.summary-card {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #D6CFC1;
+  box-shadow: 0 2px 6px rgba(40, 35, 25, 0.06);
+  text-align: center;
+}
+
+.summary-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.summary-header strong {
+  color: var(--text-strong);
+}
+
+.unsaved-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--amber-100);
+  border: 1px solid var(--amber-500);
+  color: var(--amber-900);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.summary-text {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-strong);
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   Aktionsbuttons
+   ========================================================================== */
+
+.actions-bar {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.btn {
+  font-family: inherit;
+  cursor: pointer;
+  min-height: 54px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.12s ease;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--text-strong);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.btn-secondary {
+  background: #E7E3DA;
+  border: 1.5px solid #B5AEA0;
+  color: var(--text-strong);
+  box-shadow: 0 3px 0 #B5AEA0;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #DDD7CB;
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #B5AEA0;
+}
+
+.btn-save {
+  background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+  border: 1.5px solid #047857;
+  color: #FFFFFF;
+  font-size: 18px;
+  box-shadow: var(--shadow-green-btn);
+}
+
+.btn-save:hover:not(:disabled) {
+  background: linear-gradient(180deg, #34D399 0%, #10B981 100%);
+}
+
+.btn-save:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-green-btn-active);
+}
+
+.btn-save.has-unsaved {
+  box-shadow:
+    var(--shadow-green-btn),
+    0 0 0 4px rgba(245, 158, 11, 0.55);
+}
+
+.btn-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Bestätigungs- & Warn-Banner
+   ========================================================================== */
+
+.feedback-banner {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 2px solid var(--emerald-500);
+  background: var(--emerald-50);
+  color: var(--emerald-900);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.feedback-banner.is-warning {
+  border-color: var(--amber-500);
+  background: var(--amber-50);
+  color: var(--amber-900);
+}
+
+.feedback-banner.is-error {
+  border-color: var(--red-600);
+  background: var(--red-50);
+  color: var(--red-800);
+}
+
+.feedback-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--emerald-500);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.feedback-banner.is-warning .feedback-icon {
+  background: var(--amber-500);
+  color: #1C1917;
+}
+
+.feedback-banner.is-error .feedback-icon {
+  background: var(--red-600);
+}
+
+.feedback-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+.feedback-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.feedback-detail {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   Optionale Diagnose-Ansicht (?dev=1)
+   ========================================================================== */
+
+.dev-panel {
+  margin-top: 22px;
+  border-radius: 16px;
+  border: 1.5px solid #C8C0B0;
+  background: #F5F3EE;
+  overflow: hidden;
+}
+
+.dev-summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-body);
+}
+
+.dev-summary::-webkit-details-marker {
+  display: none;
+}
+
+.dev-panel[open] .dev-chevron {
+  transform: rotate(180deg);
+}
+
+.dev-body {
+  padding: 14px 16px;
+  background: #1C1917;
+  color: #F5F5F4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.dev-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #A8A29E;
+}
+
+.dev-copy-btn {
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #57534E;
+  background: #292524;
+  color: #F5F5F4;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dev-copy-btn:hover {
+  background: #44403C;
+}
+
+.dev-code {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #0C0A09;
+  border: 1px solid #292524;
+  color: #34D399;
+  overflow-x: auto;
+  max-height: 300px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Unauffälliger Admin-Link unter dem Gehäuse
+   ========================================================================== */
+
+.subtle-footer {
+  width: 100%;
+  max-width: 720px;
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 8px;
+}
+
+.admin-gear-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  color: #78716C;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0.72;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-gear-link:hover,
+.admin-gear-link:focus-visible {
+  opacity: 1;
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.55);
+  outline: none;
+}
+
+.admin-gear-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Responsive Anpassungen (Tablet & Desktop)
+   ========================================================================== */
+
+@media (min-width: 600px) {
+  body {
+    padding: 28px 20px 44px;
+  }
+
+  .chassis {
+    padding: 28px 28px 30px;
+  }
+
+  .screw-head {
+    display: block;
+  }
+
+  .app-title {
+    font-size: 32px;
+  }
+
+  .app-subtitle {
+    font-size: 16px;
+  }
+
+  .device-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .device-tab {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 15px 10px;
+    gap: 8px;
+  }
+
+  .device-tab-top {
+    justify-content: center;
+  }
+
+  .dial-housing {
+    padding: 12px;
+  }
+
+  .clock-label {
+    font-size: 11px;
+  }
+
+  .digital-clock {
+    font-size: 26px;
+    margin: 4px 0 8px;
+  }
+
+  .manual-toggle-btn {
+    padding: 10px 8px;
+  }
+
+  .manual-btn-state {
+    font-size: 15px;
+  }
+
+  .manual-btn-sub {
+    font-size: 11px;
+  }
+
+  .summary-text {
+    font-size: 19px;
+  }
+
+  .actions-bar {
+    grid-template-columns: 3fr 4fr 5fr;
+  }
+}

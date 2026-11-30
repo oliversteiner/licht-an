@@ -1,0 +1,9 @@
+docs
+next-work
+test
+deploy
+node_modules
+schedules.json
+*.tmp
+.git
+.DS_Store

@@ -1,0 +1,60 @@
+{
+  "port": 3000,
+  "host": "0.0.0.0",
+  "fallbackScheduler": true,
+  "statusPollIntervalSec": 60,
+  "shellyTimeoutMs": 3000,
+  "devices": [
+    {
+      "id": 0,
+      "name": "Wohnzimmerfenster",
+      "ip": "192.168.1.101",
+      "generation": 2,
+      "switchId": 0,
+      "defaultRanges": [
+        [
+          6,
+          30,
+          8,
+          30
+        ],
+        [
+          16,
+          30,
+          23,
+          0
+        ]
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Tannenbaum",
+      "ip": "192.168.1.102",
+      "generation": 2,
+      "switchId": 0,
+      "defaultRanges": [
+        [
+          16,
+          0,
+          23,
+          30
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Balkon",
+      "ip": "192.168.1.103",
+      "generation": 2,
+      "switchId": 0,
+      "defaultRanges": [
+        [
+          17,
+          0,
+          22,
+          30
+        ]
+      ]
+    }
+  ]
+}

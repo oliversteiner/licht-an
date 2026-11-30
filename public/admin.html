@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ECE8DF">
+  <title>Geräte verwalten – Shelly 24h Zeitschaltuhr</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <main class="chassis admin-chassis" aria-label="Geräte-Verwaltung">
+    <!-- Dekorative Gehäuseschrauben -->
+    <div class="screw-head screw-tl" aria-hidden="true"></div>
+    <div class="screw-head screw-tr" aria-hidden="true"></div>
+    <div class="screw-head screw-bl" aria-hidden="true"></div>
+    <div class="screw-head screw-br" aria-hidden="true"></div>
+
+    <!-- Kopfbereich mit Zurück-Link -->
+    <div class="admin-topbar">
+      <a href="/" class="back-link">
+        <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        <span>Zurück zur Zeitschaltuhr</span>
+      </a>
+      <span id="admin-unsaved-pill" class="unsaved-badge hidden">Ungespeicherte Änderungen</span>
+    </div>
+
+    <header class="app-header admin-header">
+      <div class="badge-pill">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Administration</span>
+      </div>
+      <h1 class="app-title">Geräte &amp; Namen verwalten</h1>
+      <p class="app-subtitle">
+        Shelly-Stecker im WLAN finden, auswählen und mit eigenen Namen für die Zeitschaltuhr versehen
+      </p>
+    </header>
+
+    <!-- Abschnitt 1: WLAN-Suche & Direkt-Prüfung -->
+    <section class="admin-section" aria-labelledby="discover-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="discover-heading" class="section-title">1. Shelly-Geräte im WLAN finden</h2>
+          <p class="section-desc">
+            Sucht automatisch nach Shelly Gen1/Gen2/Gen3 Steckern im lokalen Netzwerk oder prüft eine IP direkt.
+          </p>
+        </div>
+      </div>
+
+      <div class="discover-controls">
+        <label class="field-group subnet-field">
+          <span class="field-label">Subnetz (optional)</span>
+          <input id="subnet-input" type="text" class="text-input" placeholder="z. B. 192.168.1" autocomplete="off">
+        </label>
+        <button id="discover-btn" type="button" class="btn btn-primary discover-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path>
+          </svg>
+          <span id="discover-btn-label">Im WLAN nach Shellys suchen</span>
+        </button>
+      </div>
+
+      <div class="probe-row">
+        <label class="field-group probe-field">
+          <span class="field-label">Oder bekannte IP-Adresse direkt prüfen</span>
+          <div class="probe-input-wrap">
+            <input id="probe-ip-input" type="text" class="text-input" placeholder="z. B. 192.168.1.105" autocomplete="off">
+            <button id="probe-ip-btn" type="button" class="btn btn-secondary btn-compact">IP prüfen</button>
+          </div>
+        </label>
+      </div>
+
+      <div id="discover-status" class="discover-status hidden" role="status" aria-live="polite"></div>
+      <div id="discovered-list" class="discovered-list"></div>
+    </section>
+
+    <!-- Abschnitt 2: Konfigurierte Geräte auf der Oberfläche -->
+    <section class="admin-section" aria-labelledby="devices-heading">
+      <div class="section-head section-head-row">
+        <div>
+          <h2 id="devices-heading" class="section-title">2. Geräte auf der Zeitschaltuhr</h2>
+          <p class="section-desc">
+            Die hier eingetragenen Namen ersetzen die Standardnamen direkt auf der Hauptoberfläche.
+          </p>
+        </div>
+        <button id="add-manual-btn" type="button" class="btn btn-secondary btn-compact">
+          + Manuell hinzufügen
+        </button>
+      </div>
+
+      <div id="configured-devices-list" class="device-cards"></div>
+    </section>
+
+    <!-- Bestätigungs- / Fehler-Banner -->
+    <div id="admin-feedback" class="feedback-banner hidden" role="status" aria-live="polite">
+      <div id="admin-feedback-icon" class="feedback-icon" aria-hidden="true">✓</div>
+      <div class="feedback-content">
+        <span id="admin-feedback-title" class="feedback-title">Gespeichert!</span>
+        <span id="admin-feedback-detail" class="feedback-detail"></span>
+      </div>
+    </div>
+
+    <!-- Speicherleiste -->
+    <div class="admin-save-bar">
+      <button id="reload-config-btn" type="button" class="btn btn-secondary">
+        Verwerfen
+      </button>
+      <button id="save-admin-btn" type="button" class="btn btn-save">
+        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="save-admin-label">Änderungen speichern</span>
+      </button>
+    </div>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

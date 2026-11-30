@@ -1,0 +1,14 @@
+{
+  "name": "licht-an",
+  "version": "1.0.0",
+  "description": "Shelly 24h-Zeitschaltuhr – Selbstgehostete Web-App für Weihnachtsbeleuchtung",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "private": true
+}

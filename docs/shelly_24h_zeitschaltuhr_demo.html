@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Weihnachtsbeleuchtung – 24h Zeitschaltuhr</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        chassis: {
+                            light: '#F7F5F0',
+                            base: '#ECE8DF',
+                            dark: '#DCD6C8',
+                            border: '#C8C0B0'
+                        },
+                        pin: {
+                            on: '#F59E0B',
+                            onHover: '#D97706',
+                            off: '#E2DDD2',
+                            offBorder: '#C7C0B2'
+                        }
+                    },
+                    boxShadow: {
+                        'chassis': '0 20px 40px -15px rgba(45, 40, 30, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(0, 0, 0, 0.08)',
+                        'dial-recess': 'inset 0 6px 14px rgba(0, 0, 0, 0.16), inset 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(255, 255, 255, 0.8)',
+                        'center-cap': '0 8px 18px rgba(0, 0, 0, 0.18), inset 0 2px 2px rgba(255, 255, 255, 0.95)',
+                        'tactile-btn': '0 4px 0 #B8B0A0, 0 6px 12px rgba(0,0,0,0.15)',
+                        'tactile-btn-active': '0 1px 0 #B8B0A0, 0 2px 4px rgba(0,0,0,0.15)',
+                        'green-btn': '0 5px 0 #15803D, 0 8px 16px rgba(22, 163, 74, 0.3)',
+                        'green-btn-active': '0 1px 0 #15803D, 0 3px 6px rgba(22, 163, 74, 0.3)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Verhindert unerwünschtes Pull-to-Refresh und Textauswahl beim Wischen über die Pins */
+        body {
+            background-color: #E2DDD3;
+            background-image: radial-gradient(#D1C9BA 1px, transparent 1px);
+            background-size: 20px 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #dial-svg {
+            touch-action: none; /* Essentiell für flüssiges Wischen auf iPad/Smartphone */
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .pin-segment {
+            cursor: pointer;
+            transition: fill 0.08s ease, transform 0.12s ease;
+            transform-origin: 250px 250px;
+        }
+
+        /* Mechanischer Effekt: Reingedrückter Pin wirkt leicht nach innen versetzt */
+        .pin-segment.is-on {
+            fill: #F59E0B;
+            stroke: #B45309;
+            stroke-width: 0.8;
+        }
+
+        .pin-segment.is-off {
+            fill: #EAE5DA;
+            stroke: #C4BDB0;
+            stroke-width: 0.8;
+        }
+
+        .pin-segment:hover {
+            filter: brightness(0.95);
+        }
+
+        /* Realistische Schraubköpfe in den Gehäuse-Ecken */
+        .screw-head {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #D5CFC2, #B5AEA0);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.8);
+            position: relative;
+        }
+        .screw-head::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 2px;
+            right: 2px;
+            height: 1.5px;
+            background: rgba(60, 55, 45, 0.55);
+            transform: translateY(-50%) rotate(-35deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start py-4 px-3 sm:py-8 sm:px-6 text-stone-800 antialiased">
+
+    <!-- Hauptgehäuse im Stil einer klassischen Theben / Brennenstuhl Schaltuhr -->
+    <main class="w-full max-w-2xl bg-gradient-to-b from-chassis-light to-chassis-base rounded-[2rem] border-2 border-chassis-border shadow-chassis p-4 sm:p-7 relative">
+        
+        <!-- Dekorative Gehäuseschrauben in den Ecken -->
+        <div class="screw-head absolute top-3.5 left-3.5 hidden sm:block"></div>
+        <div class="screw-head absolute top-3.5 right-3.5 hidden sm:block"></div>
+        <div class="screw-head absolute bottom-3.5 left-3.5 hidden sm:block"></div>
+        <div class="screw-head absolute bottom-3.5 right-3.5 hidden sm:block"></div>
+
+        <!-- Kopfbereich: Titel & kurze Anleitung -->
+        <header class="text-center mb-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-200/80 border border-stone-300 text-xs font-semibold tracking-wider uppercase text-stone-600 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Weihnachtsbeleuchtung Steuerung
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-800 tracking-tight">
+                Zeitschaltuhr
+            </h1>
+            <p class="text-sm sm:text-base text-stone-600 mt-1">
+                Einfach mit dem Finger oder der Maus über die gelben Felder streichen
+            </p>
+        </header>
+
+        <!-- Geräte-Auswahl Tabs (3 Shellys) -->
+        <nav aria-label="Steckdosen auswählen" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-6">
+            <button type="button" data-device-id="0" class="device-tab group relative flex sm:flex-col items-center justify-between sm:justify-center p-3.5 sm:p-4 rounded-2xl border-2 transition-all text-left sm:text-center focus:outline-none">
+                <div class="flex items-center gap-2.5 sm:mb-1">
+                    <span class="status-dot w-3.5 h-3.5 rounded-full transition-colors"></span>
+                    <span class="font-bold text-base sm:text-lg leading-tight">Wohnzimmerfenster</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-medium">
+                    <span class="status-label px-2 py-0.5 rounded-md font-bold">AUS</span>
+                    <span class="text-stone-400 hidden md:inline">192.168.1.101</span>
+                </div>
+            </button>
+
+            <button type="button" data-device-id="1" class="device-tab group relative flex sm:flex-col items-center justify-between sm:justify-center p-3.5 sm:p-4 rounded-2xl border-2 transition-all text-left sm:text-center focus:outline-none">
+                <div class="flex items-center gap-2.5 sm:mb-1">
+                    <span class="status-dot w-3.5 h-3.5 rounded-full transition-colors"></span>
+                    <span class="font-bold text-base sm:text-lg leading-tight">Tannenbaum</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-medium">
+                    <span class="status-label px-2 py-0.5 rounded-md font-bold">AUS</span>
+                    <span class="text-stone-400 hidden md:inline">192.168.1.102</span>
+                </div>
+            </button>
+
+            <button type="button" data-device-id="2" class="device-tab group relative flex sm:flex-col items-center justify-between sm:justify-center p-3.5 sm:p-4 rounded-2xl border-2 transition-all text-left sm:text-center focus:outline-none">
+                <div class="flex items-center gap-2.5 sm:mb-1">
+                    <span class="status-dot w-3.5 h-3.5 rounded-full transition-colors"></span>
+                    <span class="font-bold text-base sm:text-lg leading-tight">Balkon</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-medium">
+                    <span class="status-label px-2 py-0.5 rounded-md font-bold">AUS</span>
+                    <span class="text-stone-400 hidden md:inline">192.168.1.103</span>
+                </div>
+            </button>
+        </nav>
+
+        <!-- Legende über der Uhr -->
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-3 text-sm font-semibold text-stone-700">
+            <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-amber-500 border border-amber-700 shadow-inner inline-block"></span>
+                <span>Reingedrückt = <strong>EIN</strong> (30 Min.)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-[#EAE5DA] border border-stone-400 inline-block"></span>
+                <span>Draußen = <strong>AUS</strong> (30 Min.)</span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-stone-800">
+                <span class="text-xs uppercase tracking-wider text-stone-500 font-bold">30-Min-Raster:</span>
+                <span id="live-slot-readout" class="font-extrabold text-amber-800 tabular-nums">Wischen oder Tippen</span>
+            </div>
+        </div>
+
+        <!-- ZENTRALE MECHANISCHE 24-STUNDEN-SCHALTSCHEIBE -->
+        <div class="relative w-full max-w-[440px] mx-auto my-2 aspect-square rounded-full bg-chassis-dark p-2.5 sm:p-3 shadow-dial-recess border border-chassis-border">
+            <svg id="dial-svg" viewBox="0 0 500 500" class="w-full h-full rounded-full overflow-visible">
+                <defs>
+                    <!-- Leichter Schatten für den roten Uhrzeitzeiger -->
+                    <filter id="hand-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.35" />
+                    </filter>
+                </defs>
+
+                <!-- Äußerer Skalenring Hintergrund -->
+                <circle cx="250" cy="250" r="244" fill="#F4F1EA" stroke="#C5BEB0" stroke-width="2" />
+                
+                <!-- Container für die 48 interaktiven Pin-Segmente (per JS erzeugt) -->
+                <g id="pins-layer"></g>
+
+                <!-- Inneres Zifferblatt mit Stundenzahlen & Tag/Nacht-Markierung -->
+                <circle cx="250" cy="250" r="170" fill="#FAF8F4" stroke="#B8B0A0" stroke-width="2.5" />
+                <g id="markings-layer"></g>
+
+                <!-- Aktueller Uhrzeitzeiger (Roter Zeiger wie bei einer echten Schaltuhr) -->
+                <g id="current-time-hand" filter="url(#hand-shadow)">
+                    <!-- Zeigerlinie von der Mitte bis zum Pin-Ring -->
+                    <line x1="250" y1="250" x2="250" y2="86" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
+                    <!-- Kleines rotes Dreieck / Pfeilspitze am äußeren Rand des Zifferblatts -->
+                    <polygon points="250,74 243,89 257,89" fill="#DC2626" />
+                </g>
+            </svg>
+
+            <!-- Zentrales Bedienelement in der Mitte der Scheibe: Uhrzeit & Sofort-Schalter -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="pointer-events-auto w-[42%] h-[42%] rounded-full bg-gradient-to-b from-white to-chassis-base border-2 border-chassis-border shadow-center-cap flex flex-col items-center justify-center p-2 text-center">
+                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-stone-500">Aktuelle Zeit</span>
+                    <div id="digital-clock" class="text-lg sm:text-2xl font-extrabold text-stone-800 tabular-nums leading-none my-0.5 sm:my-1">
+                        14:55
+                    </div>
+                    
+                    <!-- Großer manueller Kippschalter ("Jetzt EIN / AUS") -->
+                    <button id="manual-toggle-btn" type="button" class="w-full py-2 sm:py-2.5 px-2 rounded-2xl border-2 font-extrabold text-sm sm:text-base tracking-tight transition-all active:translate-y-0.5 flex flex-col items-center justify-center focus:outline-none">
+                        <span id="manual-btn-state">JETZT EIN</span>
+                        <span id="manual-btn-sub" class="text-[10px] font-semibold opacity-80 leading-tight">Sofort schalten</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Klartext-Zusammenfassung der eingestellten Schaltzeiten -->
+        <div class="mt-4 p-4 rounded-2xl bg-white/90 border border-stone-300 shadow-sm text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
+                Eingestellter Zeitplan für <span id="summary-device-name" class="text-stone-800">Wohnzimmerfenster</span>
+            </div>
+            <p id="schedule-summary-text" class="text-base sm:text-lg font-bold text-stone-800 leading-snug">
+                Eingeschaltet von 06:30 bis 08:30 Uhr und 16:30 bis 23:00 Uhr
+            </p>
+        </div>
+
+        <!-- Aktionsleiste: Speichern & Zurücksetzen -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <button id="clear-all-btn" type="button" class="sm:col-span-3 py-3.5 px-4 rounded-2xl bg-stone-200 hover:bg-stone-300 border border-stone-400 text-stone-700 font-bold text-sm sm:text-base transition-all active:scale-[0.99]">
+                Alles AUS
+            </button>
+            <button id="reset-default-btn" type="button" class="sm:col-span-4 py-3.5 px-4 rounded-2xl bg-stone-200 hover:bg-stone-300 border border-stone-400 text-stone-700 font-bold text-sm sm:text-base transition-all active:scale-[0.99]">
+                Standardzeit
+            </button>
+            <button id="save-schedule-btn" type="button" class="sm:col-span-5 py-3.5 px-5 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 border border-emerald-700 text-white font-extrabold text-base sm:text-lg shadow-green-btn active:shadow-green-btn-active active:translate-y-1 transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Zeitplan speichern
+            </button>
+        </div>
+
+        <!-- Bestätigungs-Banner beim Speichern / Schalten -->
+        <div id="save-feedback" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 flex items-center gap-3 transition-all">
+            <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 font-bold">✓</div>
+            <div class="text-sm sm:text-base font-semibold leading-tight">
+                <span id="save-feedback-title" class="block font-extrabold">Gespeichert!</span>
+                <span id="save-feedback-detail" class="text-xs sm:text-sm text-emerald-800">Der Zeitplan wurde direkt auf den Shelly übertragen.</span>
+            </div>
+        </div>
+
+        <!-- Einklappbare Entwickler-Ansicht: Shelly Gen2 RPC Befehle & Node.js Server -->
+        <details class="mt-6 group rounded-2xl border border-stone-300 bg-stone-100/90 overflow-hidden">
+            <summary class="cursor-pointer list-none px-4 py-3.5 flex items-center justify-between text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 hover:bg-stone-200/50 transition-colors select-none">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                    Entwickler-Ansicht: Shelly Gen2/Gen3 RPC Befehle &amp; Node.js Server
+                </span>
+                <span class="text-stone-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            
+            <div class="p-4 border-t border-stone-300 bg-stone-900 text-stone-100 text-xs font-mono space-y-4">
+                <div>
+                    <div class="flex items-center justify-between text-stone-400 mb-1.5">
+                        <span>1. Komprimierte Shelly Gen2/Gen3 RPC-Befehle (<span id="dev-target-ip" class="text-amber-400">192.168.1.101</span>, 30-Min-Schritte):</span>
+                        <button id="copy-rpc-btn" type="button" class="px-2.5 py-1 rounded bg-stone-700 hover:bg-stone-600 text-stone-200 font-sans text-xs font-semibold transition-colors">
+                            JSON kopieren
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-stone-400 font-sans mb-2">
+                        Zusammenhängende 30-Minuten-Segmente werden automatisch zu kompakten <code class="text-amber-300">Schedule.Create</code> Cron-Jobs zusammengefasst (max. 20 Jobs pro Shelly Gen2/Gen3 möglich):
+                    </p>
+                    <pre id="rpc-preview-code" class="bg-stone-950 p-3 rounded-xl border border-stone-800 overflow-x-auto text-emerald-400 leading-relaxed"></pre>
+                </div>
+
+                <div>
+                    <div class="text-stone-400 mb-1.5">
+                        2. Eigenständiger Node.js Server (<code class="text-sky-300">server.js</code> – nur natives <code class="text-sky-300">http</code> &amp; <code class="text-sky-300">fs</code>, speichert <code class="text-sky-300">schedules.json</code>, pusht Shelly RPC &amp; 30-Min-Fallback):
+                    </div>
+                    <pre class="bg-stone-950 p-3 rounded-xl border border-stone-800 overflow-x-auto text-sky-300 leading-relaxed">// server.js – Starten mit: node server.js (Node 18+ für globales fetch)
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = process.env.PORT || 3000;
+const DATA_FILE = path.join(__dirname, 'schedules.json');
+const HTML_FILE = path.join(__dirname, 'shelly_zeitschaltuhr.html');
+
+// Standard-Zustand laden oder anlegen (48 Halbstunden-Pins pro Gerät)
+function loadSchedules() {
+  if (!fs.existsSync(DATA_FILE)) {
+    const initial = {
+      devices: [
+        { id: 0, name: 'Wohnzimmerfenster', ip: '192.168.1.101', isOnNow: true, pins: Array(48).fill(false) },
+        { id: 1, name: 'Tannenbaum', ip: '192.168.1.102', isOnNow: false, pins: Array(48).fill(false) },
+        { id: 2, name: 'Balkon', ip: '192.168.1.103', isOnNow: false, pins: Array(48).fill(false) }
+      ]
+    };
+    fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2));
+    return initial;
+  }
+  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+}
+
+function saveSchedules(data) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+}
+
+// Sendet JSON-RPC an einen Shelly Gen2/Gen3 im lokalen Netz
+async function sendShellyRpc(ip, payload) {
+  const res = await fetch(`http://${ip}/rpc`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(3000)
+  });
+  return res.json();
+}
+
+// Extrahiert zusammenhängende 30-Minuten-Blöcke (0..48) und baut RPC-Jobs
+function buildScheduleRpc(pins) {
+  const blocks = [];
+  let start = null;
+  for (let i = 0; i &lt; 48; i++) {
+    if (pins[i] &amp;&amp; start === null) start = i * 30;
+    else if (!pins[i] &amp;&amp; start !== null) {
+      blocks.push([start, i * 30]);
+      start = null;
+    }
+  }
+  if (start !== null) blocks.push([start, 1440]);
+
+  const commands = [{ id: 1, method: 'Schedule.DeleteAll', params: {} }];
+  let nextId = 2;
+  for (const [sMin, eMin] of blocks) {
+    const sH = Math.floor(sMin / 60), sM = sMin % 60;
+    const eNorm = eMin === 1440 ? 0 : eMin;
+    const eH = Math.floor(eNorm / 60), eM = eNorm % 60;
+    commands.push({
+      id: nextId++,
+      method: 'Schedule.Create',
+      params: {
+        enable: true,
+        timespec: `0 ${sM} ${sH} * * SUN,MON,TUE,WED,THU,FRI,SAT`,
+        calls: [{ method: 'Switch.Set', params: { id: 0, on: true } }]
+      }
+    });
+    commands.push({
+      id: nextId++,
+      method: 'Schedule.Create',
+      params: {
+        enable: true,
+        timespec: `0 ${eM} ${eH} * * SUN,MON,TUE,WED,THU,FRI,SAT`,
+        calls: [{ method: 'Switch.Set', params: { id: 0, on: false } }]
+      }
+    });
+  }
+  return commands;
+}
+
+// Optionaler 30-Minuten-Fallback-Scheduler (für Gen1 oder falls Shelly-Schedules nicht genutzt werden)
+setInterval(() =&gt; {
+  const now = new Date();
+  if (now.getMinutes() % 30 !== 0) return; // Exakt auf 30-Minuten-Raster prüfen
+  const slot = Math.floor((now.getHours() * 60 + now.getMinutes()) / 30);
+  const state = loadSchedules();
+  for (const dev of state.devices) {
+    const targetOn = Boolean(dev.pins[slot]);
+    sendShellyRpc(dev.ip, { id: 99, method: 'Switch.Set', params: { id: 0, on: targetOn } })
+      .then(() =&gt; { dev.isOnNow = targetOn; saveSchedules(state); })
+      .catch(() =&gt; {});
+  }
+}, 60 * 1000);
+
+const server = http.createServer(async (req, res) =&gt; {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+
+  // Statische UI ausliefern
+  if (req.method === 'GET' &amp;&amp; url.pathname === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    fs.createReadStream(HTML_FILE).pipe(res);
+    return;
+  }
+
+  // Gespeicherte Zeitpläne abrufen
+  if (req.method === 'GET' &amp;&amp; url.pathname === '/api/schedules') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(loadSchedules()));
+    return;
+  }
+
+  // Zeitplan speichern &amp; auf Shelly Gen2/Gen3 synchronisieren
+  if (req.method === 'POST' &amp;&amp; url.pathname === '/api/sync') {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const { deviceId, pins } = JSON.parse(body);
+    const state = loadSchedules();
+    const dev = state.devices.find(d =&gt; d.id === deviceId);
+    if (!dev || !Array.isArray(pins) || pins.length !== 48) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Ungültige Gerätedaten oder Pins' }));
+      return;
+    }
+    dev.pins = pins.map(Boolean);
+    saveSchedules(state);
+
+    const rpcList = buildScheduleRpc(dev.pins);
+    const results = [];
+    for (const cmd of rpcList) {
+      try {
+        results.push(await sendShellyRpc(dev.ip, cmd));
+      } catch (err) {
+        results.push({ error: err.message });
+      }
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok', results }));
+    return;
+  }
+
+  // Relais sofort manuell schalten
+  if (req.method === 'POST' &amp;&amp; url.pathname === '/api/toggle') {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const { deviceId, on } = JSON.parse(body);
+    const state = loadSchedules();
+    const dev = state.devices.find(d =&gt; d.id === deviceId);
+    if (!dev) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Gerät nicht gefunden' }));
+      return;
+    }
+    dev.isOnNow = Boolean(on);
+    saveSchedules(state);
+    try {
+      const rpcRes = await sendShellyRpc(dev.ip, {
+        id: 1,
+        method: 'Switch.Set',
+        params: { id: 0, on: dev.isOnNow }
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: 'ok', isOnNow: dev.isOnNow, rpcRes }));
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: 'saved_offline', isOnNow: dev.isOnNow, error: err.message }));
+    }
+    return;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ error: 'Nicht gefunden' }));
+});
+
+server.listen(PORT, () =&gt; {
+  console.log(`Shelly 24h Timer Server läuft auf http://localhost:${PORT}`);
+});</pre>
+                </div>
+            </div>
+        </details>
+
+    </main>
+
+    <script>
+        /**
+         * KONFIGURATION & ZUSTANDSVERWALTUNG
+         * Jedes Gerät hat 48 Segmente (24 Stunden * 2 halbe Stunden).
+         * Index 0 = 00:00 - 00:30 Uhr, Index 47 = 23:30 - 24:00 Uhr.
+         */
+        const TOTAL_PINS = 48;
+
+        // Hilfsfunktion: Erzeugt ein 48er Boolean-Array aus Zeitbereichen [[startH, startM, endH, endM], ...]
+        function createScheduleArray(ranges) {
+            const pins = new Array(TOTAL_PINS).fill(false);
+            ranges.forEach(([sh, sm, eh, em]) => {
+                const startIdx = Math.floor((sh * 60 + sm) / 30);
+                const endIdx = Math.floor((eh * 60 + em) / 30);
+                for (let i = startIdx; i < endIdx; i++) {
+                    if (i >= 0 && i < TOTAL_PINS) {
+                        pins[i] = true;
+                    }
+                }
+            });
+            return pins;
+        }
+
+        // Voreingestellte Geräte & Beispiel-Zeitpläne
+        const INITIAL_DEVICES = [
+            {
+                id: 0,
+                name: 'Wohnzimmerfenster',
+                ip: '192.168.1.101',
+                isOnNow: true, // Aktueller Schaltzustand des Relais
+                defaultRanges: [[6, 30, 8, 30], [16, 30, 23, 0]],
+                pins: []
+            },
+            {
+                id: 1,
+                name: 'Tannenbaum',
+                ip: '192.168.1.102',
+                isOnNow: false,
+                defaultRanges: [[16, 0, 23, 30]],
+                pins: []
+            },
+            {
+                id: 2,
+                name: 'Balkon',
+                ip: '192.168.1.103',
+                isOnNow: false,
+                defaultRanges: [[17, 0, 22, 30]],
+                pins: []
+            }
+        ];
+
+        // Pins initial befüllen
+        INITIAL_DEVICES.forEach(dev => {
+            dev.pins = createScheduleArray(dev.defaultRanges);
+        });
+
+        let devices = INITIAL_DEVICES;
+        let activeDeviceId = 0;
+
+        // Interaktions-State für Drag-to-Paint (Wischen)
+        let isDragging = false;
+        let paintMode = true; // true = Pins reindrücken (EIN), false = Pins rausziehen (AUS)
+
+        // DOM-Referenzen
+        const pinsLayer = document.getElementById('pins-layer');
+        const markingsLayer = document.getElementById('markings-layer');
+        const currentTimeHand = document.getElementById('current-time-hand');
+        const digitalClockEl = document.getElementById('digital-clock');
+        const manualToggleBtn = document.getElementById('manual-toggle-btn');
+        const manualBtnState = document.getElementById('manual-btn-state');
+        const manualBtnSub = document.getElementById('manual-btn-sub');
+        const summaryDeviceName = document.getElementById('summary-device-name');
+        const scheduleSummaryText = document.getElementById('schedule-summary-text');
+        const rpcPreviewCode = document.getElementById('rpc-preview-code');
+        const devTargetIp = document.getElementById('dev-target-ip');
+        const saveFeedback = document.getElementById('save-feedback');
+        const liveSlotReadout = document.getElementById('live-slot-readout');
+
+        /**
+         * GEOMETRIE-HELFER FÜR DAS SVG-ZIFFERBLATT
+         * 0 Uhr befindet sich exakt oben (12-Uhr-Position, -90 Grad im Einheitskreis).
+         */
+        function polarToCartesian(cx, cy, r, angleInDegrees) {
+            const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: cx + (r * Math.cos(angleInRadians)),
+                y: cy + (r * Math.sin(angleInRadians))
+            };
+        }
+
+        // Erzeugt den SVG-Pfad für ein einzelnes Pin-Kreissegment
+        function createSegmentPath(cx, cy, rInner, rOuter, startAngle, endAngle) {
+            // Spalt (0.55°) zwischen den 48 Pins für klare, breite Touch-Optik
+            const gap = 0.55;
+            const sAngle = startAngle + gap;
+            const eAngle = endAngle - gap;
+
+            const p1 = polarToCartesian(cx, cy, rOuter, sAngle);
+            const p2 = polarToCartesian(cx, cy, rOuter, eAngle);
+            const p3 = polarToCartesian(cx, cy, rInner, eAngle);
+            const p4 = polarToCartesian(cx, cy, rInner, sAngle);
+
+            return [
+                `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+                `A ${rOuter} ${rOuter} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+                `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+                `A ${rInner} ${rInner} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+                'Z'
+            ].join(' ');
+        }
+
+        /**
+         * INITIALISIERUNG DES ZIFFERBLATTS (48 Pins + Stundenskala + Tag/Nacht-Icons)
+         */
+        function buildDialSVG() {
+            const cx = 250;
+            const cy = 250;
+            const rPinInner = 172;
+            const rPinOuter = 236;
+            const stepAngle = 360 / TOTAL_PINS; // 7.5° pro 30 Minuten
+
+            // 1. 48 interaktive Pin-Segmente erzeugen
+            for (let i = 0; i < TOTAL_PINS; i++) {
+                const startAngle = i * stepAngle;
+                const endAngle = (i + 1) * stepAngle;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', createSegmentPath(cx, cy, rPinInner, rPinOuter, startAngle, endAngle));
+                path.setAttribute('data-pin-index', i);
+                path.classList.add('pin-segment', 'is-off');
+
+                // Barrierefreier Tooltip für Desktop-Maus
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                title.textContent = formatPinInterval(i);
+                path.appendChild(title);
+
+                pinsLayer.appendChild(path);
+            }
+
+            // 2. Stundenmarkierungen (0 bis 23 Uhr) & Zahlen (0, 2, 4, ..., 22)
+            for (let hour = 0; hour < 24; hour++) {
+                const angle = hour * 15; // 360 / 24 = 15° pro Stunde
+                const isMajor = hour % 2 === 0;
+
+                // Kleiner Teilstrich innen am Ring
+                const tickOuter = 168;
+                const tickInner = isMajor ? 156 : 161;
+                const pStart = polarToCartesian(cx, cy, tickOuter, angle);
+                const pEnd = polarToCartesian(cx, cy, tickInner, angle);
+
+                const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                tick.setAttribute('x1', pStart.x.toFixed(2));
+                tick.setAttribute('y1', pStart.y.toFixed(2));
+                tick.setAttribute('x2', pEnd.x.toFixed(2));
+                tick.setAttribute('y2', pEnd.y.toFixed(2));
+                tick.setAttribute('stroke', isMajor ? '#44403C' : '#A8A29E');
+                tick.setAttribute('stroke-width', isMajor ? '2.2' : '1.2');
+                tick.setAttribute('stroke-linecap', 'round');
+                markingsLayer.appendChild(tick);
+
+                // Stundenzahl für jede 2. Stunde
+                if (isMajor) {
+                    const textPos = polarToCartesian(cx, cy, 139, angle);
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', textPos.x.toFixed(2));
+                    text.setAttribute('y', textPos.y.toFixed(2));
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('dominant-baseline', 'central');
+                    text.setAttribute('font-size', (hour === 0 || hour === 12) ? '17' : '14.5');
+                    text.setAttribute('font-weight', (hour === 0 || hour === 12) ? '800' : '700');
+                    text.setAttribute('fill', '#292524');
+                    text.textContent = hour.toString();
+                    markingsLayer.appendChild(text);
+                }
+            }
+
+            // 3. Tag-Symbol (Sonne bei 12 Uhr / rechts) und Nacht-Symbol (Mond bei 0 Uhr / links)
+            // Sonne bei 12 Uhr (unten, etwas weiter innen)
+            const sunPos = polarToCartesian(cx, cy, 114, 180);
+            const sunGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            sunGroup.setAttribute('transform', `translate(${sunPos.x - 10}, ${sunPos.y - 10})`);
+            sunGroup.innerHTML = `
+                <circle cx="10" cy="10" r="4.5" fill="#F59E0B" stroke="#D97706" stroke-width="1.2"/>
+                <g stroke="#D97706" stroke-width="1.5" stroke-linecap="round">
+                    <line x1="10" y1="1.5" x2="10" y2="3.5"/>
+                    <line x1="10" y1="16.5" x2="10" y2="18.5"/>
+                    <line x1="1.5" y1="10" x2="3.5" y2="10"/>
+                    <line x1="16.5" y1="10" x2="18.5" y2="10"/>
+                    <line x1="4" y1="4" x2="5.4" y2="5.4"/>
+                    <line x1="14.6" y1="14.6" x2="16" y2="16"/>
+                    <line x1="16" y1="4" x2="14.6" y2="5.4"/>
+                    <line x1="5.4" y1="14.6" x2="4" y2="16"/>
+                </g>
+            `;
+            markingsLayer.appendChild(sunGroup);
+
+            // Mond bei 0 Uhr (oben, etwas weiter innen)
+            const moonPos = polarToCartesian(cx, cy, 114, 0);
+            const moonGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            moonGroup.setAttribute('transform', `translate(${moonPos.x - 9}, ${moonPos.y - 9})`);
+            moonGroup.innerHTML = `
+                <path d="M12.5 3.2A6.5 6.5 0 1 0 15.8 14.5 5.2 5.2 0 0 1 12.5 3.2Z" fill="#6366F1" stroke="#4338CA" stroke-width="1.2" stroke-linejoin="round"/>
+            `;
+            markingsLayer.appendChild(moonGroup);
+        }
+
+        /**
+         * POINTER-EVENTS FÜR INTUITIVES KLICKEN UND WISCHEN (MAUS & TOUCH)
+         * Funktioniert auf iPad/Smartphone auch dann zuverlässig, wenn man den Finger über viele Pins zieht.
+         */
+        function setupDialInteractions() {
+            const svg = document.getElementById('dial-svg');
+
+            function getPinIndexFromEvent(e) {
+                // elementFromPoint funktioniert sowohl bei Maus als auch bei TouchMove zuverlässig
+                const target = document.elementFromPoint(e.clientX, e.clientY);
+                if (target && target.classList.contains('pin-segment')) {
+                    return parseInt(target.getAttribute('data-pin-index'), 10);
+                }
+                return null;
+            }
+
+            function applyPinChange(index, state) {
+                const device = devices[activeDeviceId];
+                if (liveSlotReadout) {
+                    liveSlotReadout.textContent = `${formatPinInterval(index)} → ${state ? 'EIN' : 'AUS'}`;
+                }
+                if (device.pins[index] !== state) {
+                    device.pins[index] = state;
+                    const pathEl = pinsLayer.querySelector(`[data-pin-index="${index}"]`);
+                    if (pathEl) {
+                        pathEl.classList.toggle('is-on', state);
+                        pathEl.classList.toggle('is-off', !state);
+                    }
+                    updateSummaryAndCode();
+                }
+            }
+
+            svg.addEventListener('pointerdown', (e) => {
+                const idx = getPinIndexFromEvent(e);
+                if (idx === null) return;
+
+                e.preventDefault();
+                isDragging = true;
+                // Wenn angetippter Pin AUS war -> Modus "EIN" (reindrücken), sonst "AUS" (rausziehen)
+                paintMode = !devices[activeDeviceId].pins[idx];
+                applyPinChange(idx, paintMode);
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                const idx = getPinIndexFromEvent(e);
+                if (idx !== null && liveSlotReadout && !isDragging) {
+                    const currentOn = devices[activeDeviceId].pins[idx];
+                    liveSlotReadout.textContent = `${formatPinInterval(idx)} (${currentOn ? 'EIN' : 'AUS'})`;
+                }
+                if (!isDragging) return;
+                if (idx !== null) {
+                    applyPinChange(idx, paintMode);
+                }
+            });
+
+            window.addEventListener('pointerup', () => {
+                isDragging = false;
+            });
+
+            window.addEventListener('pointercancel', () => {
+                isDragging = false;
+            });
+        }
+
+        /**
+         * ZEITFORMATIERUNG & KLARTEXT-ANALYSE
+         */
+        function formatMinutes(totalMinutes) {
+            const h = Math.floor(totalMinutes / 60);
+            const m = totalMinutes % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function formatPinInterval(index) {
+            const start = index * 30;
+            const end = (index + 1) * 30;
+            return `${formatMinutes(start)} – ${formatMinutes(end)} Uhr`;
+        }
+
+        // Fasst zusammenhängende aktive Pins zu Zeitblöcken zusammen: [{startMin, endMin}, ...]
+        function extractTimeBlocks(pins) {
+            const blocks = [];
+            let currentStart = null;
+
+            for (let i = 0; i < TOTAL_PINS; i++) {
+                if (pins[i] && currentStart === null) {
+                    currentStart = i * 30;
+                } else if (!pins[i] && currentStart !== null) {
+                    blocks.push({ startMin: currentStart, endMin: i * 30 });
+                    currentStart = null;
+                }
+            }
+            if (currentStart !== null) {
+                blocks.push({ startMin: currentStart, endMin: 24 * 60 });
+            }
+            return blocks;
+        }
+
+        /**
+         * GENERIERT SHELLY GEN2/GEN3 RPC PAYLOAD (Schedule.DeleteAll + Schedule.Create)
+         */
+        function generateShellyRpcBatch(pins) {
+            const blocks = extractTimeBlocks(pins);
+            const batch = [
+                { id: 1, method: 'Schedule.DeleteAll', params: {} }
+            ];
+
+            let rpcId = 2;
+            blocks.forEach(block => {
+                const startH = Math.floor(block.startMin / 60);
+                const startM = block.startMin % 60;
+
+                // Einschalt-Job
+                batch.push({
+                    id: rpcId++,
+                    method: 'Schedule.Create',
+                    params: {
+                        enable: true,
+                        timespec: `0 ${startM} ${startH} * * SUN,MON,TUE,WED,THU,FRI,SAT`,
+                        calls: [
+                            { method: 'Switch.Set', params: { id: 0, on: true } }
+                        ]
+                    }
+                });
+
+                // Ausschalt-Job (wenn 24:00 Uhr -> 23:59 oder 00:00)
+                const endMinNormalized = block.endMin === 1440 ? 0 : block.endMin;
+                const endH = Math.floor(endMinNormalized / 60);
+                const endM = endMinNormalized % 60;
+
+                batch.push({
+                    id: rpcId++,
+                    method: 'Schedule.Create',
+                    params: {
+                        enable: true,
+                        timespec: `0 ${endM} ${endH} * * SUN,MON,TUE,WED,THU,FRI,SAT`,
+                        calls: [
+                            { method: 'Switch.Set', params: { id: 0, on: false } }
+                        ]
+                    }
+                });
+            });
+
+            return batch;
+        }
+
+        /**
+         * UI-AKTUALISIERUNG (Tabs, Zifferblatt, Klartext, Entwickler-JSON)
+         */
+        function renderAll() {
+            const activeDev = devices[activeDeviceId];
+
+            // 1. Tabs aktualisieren
+            document.querySelectorAll('.device-tab').forEach(tab => {
+                const id = parseInt(tab.getAttribute('data-device-id'), 10);
+                const dev = devices[id];
+                const isSelected = id === activeDeviceId;
+
+                const dot = tab.querySelector('.status-dot');
+                const label = tab.querySelector('.status-label');
+
+                // Zustand EIN/AUS am Tab anzeigen
+                if (dev.isOnNow) {
+                    dot.className = 'status-dot w-3.5 h-3.5 rounded-full bg-amber-500 shadow-[0_0_8px_#F59E0B]';
+                    label.textContent = 'EIN';
+                    label.className = 'status-label px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800 border border-amber-300';
+                } else {
+                    dot.className = 'status-dot w-3.5 h-3.5 rounded-full bg-stone-400';
+                    label.textContent = 'AUS';
+                    label.className = 'status-label px-2 py-0.5 rounded-md font-bold bg-stone-200 text-stone-600';
+                }
+
+                // Aktiver Tab Styling
+                if (isSelected) {
+                    tab.className = 'device-tab group relative flex sm:flex-col items-center justify-between sm:justify-center p-3.5 sm:p-4 rounded-2xl border-2 border-stone-800 bg-white shadow-md transition-all text-left sm:text-center focus:outline-none ring-2 ring-amber-400/50';
+                } else {
+                    tab.className = 'device-tab group relative flex sm:flex-col items-center justify-between sm:justify-center p-3.5 sm:p-4 rounded-2xl border-2 border-stone-300 bg-stone-100/80 hover:bg-white/80 text-stone-600 transition-all text-left sm:text-center focus:outline-none';
+                }
+            });
+
+            // 2. Pins auf dem Zifferblatt aktualisieren
+            const pinPaths = pinsLayer.querySelectorAll('.pin-segment');
+            pinPaths.forEach((path, idx) => {
+                const isOn = activeDev.pins[idx];
+                path.classList.toggle('is-on', isOn);
+                path.classList.toggle('is-off', !isOn);
+            });
+
+            // 3. Zentralen manuellen Kippschalter aktualisieren
+            if (activeDev.isOnNow) {
+                manualToggleBtn.className = 'w-full py-2 sm:py-2.5 px-2 rounded-2xl border-2 border-amber-600 bg-gradient-to-b from-amber-400 to-amber-500 text-stone-950 font-extrabold text-sm sm:text-base tracking-tight transition-all active:translate-y-0.5 flex flex-col items-center justify-center shadow-[0_4px_0_#B45309,0_6px_14px_rgba(245,158,11,0.35)] focus:outline-none';
+                manualBtnState.textContent = 'LICHT IST AN';
+                manualBtnSub.textContent = 'Tippen für AUS';
+            } else {
+                manualToggleBtn.className = 'w-full py-2 sm:py-2.5 px-2 rounded-2xl border-2 border-stone-400 bg-gradient-to-b from-white to-stone-200 text-stone-800 font-extrabold text-sm sm:text-base tracking-tight transition-all active:translate-y-0.5 flex flex-col items-center justify-center shadow-tactile-btn focus:outline-none';
+                manualBtnState.textContent = 'LICHT IST AUS';
+                manualBtnSub.textContent = 'Tippen für EIN';
+            }
+
+            // 4. Klartext-Zusammenfassung & RPC-Code aktualisieren
+            updateSummaryAndCode();
+        }
+
+        function updateSummaryAndCode() {
+            const activeDev = devices[activeDeviceId];
+            summaryDeviceName.textContent = activeDev.name;
+            devTargetIp.textContent = activeDev.ip;
+
+            const blocks = extractTimeBlocks(activeDev.pins);
+
+            if (blocks.length === 0) {
+                scheduleSummaryText.textContent = 'Keine automatische Schaltzeit eingestellt (dauerhaft AUS).';
+            } else if (blocks.length === 1 && blocks[0].startMin === 0 && blocks[0].endMin === 1440) {
+                scheduleSummaryText.textContent = 'Dauerhaft eingeschaltet (00:00 bis 24:00 Uhr).';
+            } else {
+                const parts = blocks.map(b => `${formatMinutes(b.startMin)} bis ${formatMinutes(b.endMin)} Uhr`);
+                if (parts.length === 1) {
+                    scheduleSummaryText.textContent = `Eingeschaltet von ${parts[0]}`;
+                } else {
+                    const last = parts.pop();
+                    scheduleSummaryText.textContent = `Eingeschaltet von ${parts.join(', ')} und ${last}`;
+                }
+            }
+
+            // JSON-RPC Vorschau aktualisieren
+            const rpcBatch = generateShellyRpcBatch(activeDev.pins);
+            rpcPreviewCode.textContent = JSON.stringify(rpcBatch, null, 2);
+        }
+
+        /**
+         * ECHTZEIT-UHRZEITZEIGER AKTUALISIEREN
+         */
+        function updateClockHand() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            // Digitalanzeige
+            digitalClockEl.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+
+            // Winkel für 24-Stunden-Zifferblatt berechnen (0:00 = 0°, 12:00 = 180°, 24:00 = 360°)
+            const totalMinutesToday = hours * 60 + minutes + (seconds / 60);
+            const angle = (totalMinutesToday / (24 * 60)) * 360;
+
+            currentTimeHand.setAttribute('transform', `rotate(${angle.toFixed(2)}, 250, 250)`);
+        }
+
+        /**
+         * EVENT-LISTENER FÜR BUTTONS & TABS
+         */
+        function bindUIEvents() {
+            // Geräte-Tabs wechseln
+            document.querySelectorAll('.device-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    activeDeviceId = parseInt(tab.getAttribute('data-device-id'), 10);
+                    saveFeedback.classList.add('hidden');
+                    renderAll();
+                });
+            });
+
+            // Manueller Kippschalter in der Mitte ("Sofort schalten")
+            manualToggleBtn.addEventListener('click', () => {
+                const dev = devices[activeDeviceId];
+                dev.isOnNow = !dev.isOnNow;
+                renderAll();
+
+                // Kurzes visuelles Feedback für den direkten Schaltbefehl
+                const titleEl = document.getElementById('save-feedback-title');
+                const detailEl = document.getElementById('save-feedback-detail');
+                titleEl.textContent = `${dev.name}: Sofort ${dev.isOnNow ? 'EINGESCHALTET' : 'AUSGESCHALTET'}`;
+                detailEl.textContent = `Direktbefehl gesendet: http://${dev.ip}/rpc/Switch.Set?id=0&on=${dev.isOnNow}`;
+                saveFeedback.classList.remove('hidden');
+            });
+
+            // Alle Pins ausschalten
+            document.getElementById('clear-all-btn').addEventListener('click', () => {
+                devices[activeDeviceId].pins.fill(false);
+                saveFeedback.classList.add('hidden');
+                renderAll();
+            });
+
+            // Standardzeit wiederherstellen
+            document.getElementById('reset-default-btn').addEventListener('click', () => {
+                const dev = devices[activeDeviceId];
+                dev.pins = createScheduleArray(dev.defaultRanges);
+                saveFeedback.classList.add('hidden');
+                renderAll();
+            });
+
+            // Speichern-Button (Simuliert Übertragung der Cron-Jobs auf den Shelly)
+            document.getElementById('save-schedule-btn').addEventListener('click', () => {
+                const dev = devices[activeDeviceId];
+                const rpcBatch = generateShellyRpcBatch(dev.pins);
+                const jobCount = rpcBatch.length - 1; // abzüglich Schedule.DeleteAll
+
+                const titleEl = document.getElementById('save-feedback-title');
+                const detailEl = document.getElementById('save-feedback-detail');
+
+                titleEl.textContent = `Zeitplan für „${dev.name}“ gespeichert!`;
+                detailEl.textContent = `${jobCount} Schaltbefehle wurden an Shelly (${dev.ip}) übertragen. Der Zeitplan läuft jetzt selbstständig auf dem Stecker.`;
+                saveFeedback.classList.remove('hidden');
+            });
+
+            // JSON kopieren Button in der Entwickler-Ansicht
+            document.getElementById('copy-rpc-btn').addEventListener('click', () => {
+                const text = rpcPreviewCode.textContent;
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    const btn = document.getElementById('copy-rpc-btn');
+                    const orig = btn.textContent;
+                    btn.textContent = 'Kopiert!';
+                    setTimeout(() => btn.textContent = orig, 1500);
+                } catch (err) {
+                    console.error('Kopieren fehlgeschlagen', err);
+                }
+                document.body.removeChild(textarea);
+            });
+        }
+
+        // App starten
+        window.addEventListener('DOMContentLoaded', () => {
+            buildDialSVG();
+            setupDialInteractions();
+            bindUIEvents();
+            renderAll();
+            updateClockHand();
+            setInterval(updateClockHand, 10000); // Zeiger alle 10 Sekunden nachführen
+        });
+    </script>
+</body>
+</html>

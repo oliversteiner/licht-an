@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ECE8DF">
+  <title>Weihnachtsbeleuchtung – 24h Zeitschaltuhr</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="chassis" aria-label="24-Stunden-Zeitschaltuhr">
+    <!-- Dekorative Gehäuseschrauben in den Ecken -->
+    <div class="screw-head screw-tl" aria-hidden="true"></div>
+    <div class="screw-head screw-tr" aria-hidden="true"></div>
+    <div class="screw-head screw-bl" aria-hidden="true"></div>
+    <div class="screw-head screw-br" aria-hidden="true"></div>
+
+    <!-- Kopfbereich -->
+    <header class="app-header">
+      <div class="badge-pill">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Weihnachtsbeleuchtung Steuerung</span>
+      </div>
+      <h1 class="app-title">Zeitschaltuhr</h1>
+      <p class="app-subtitle">
+        Einfach mit dem Finger oder der Maus über die Felder streichen
+      </p>
+    </header>
+
+    <!-- Dynamische Geräte-Auswahl (Tabs) -->
+    <nav id="device-tabs" class="device-tabs" aria-label="Steckdosen auswählen"></nav>
+
+    <!-- Legende & Live-Anzeige des berührten 30-Minuten-Segments -->
+    <div class="legend-bar">
+      <div class="legend-item">
+        <span class="legend-swatch swatch-on" aria-hidden="true"></span>
+        <span>Reingedrückt = <strong>EIN</strong> (30 Min.)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-swatch swatch-off" aria-hidden="true"></span>
+        <span>Draußen = <strong>AUS</strong> (30 Min.)</span>
+      </div>
+      <div class="live-slot-pill" aria-live="polite">
+        <span class="live-slot-prefix">30-Min-Raster:</span>
+        <span id="live-slot-readout" class="live-slot-value">Wischen oder Tippen</span>
+      </div>
+    </div>
+
+    <!-- Zentrale mechanische 24-Stunden-Schaltscheibe -->
+    <section class="dial-housing" aria-label="24-Stunden-Schaltscheibe">
+      <svg id="dial-svg" viewBox="0 0 500 500" class="dial-svg" role="group" aria-label="48 Schalt-Pins für 24 Stunden">
+        <defs>
+          <filter id="hand-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.35" />
+          </filter>
+        </defs>
+
+        <!-- Äußerer Skalenring Hintergrund -->
+        <circle cx="250" cy="250" r="244" fill="#F4F1EA" stroke="#C5BEB0" stroke-width="2" />
+
+        <!-- 48 interaktive Pin-Segmente (per JS erzeugt) -->
+        <g id="pins-layer"></g>
+
+        <!-- Inneres Zifferblatt mit Stundenzahlen & Tag/Nacht-Symbolen -->
+        <circle cx="250" cy="250" r="170" fill="#FAF8F4" stroke="#B8B0A0" stroke-width="2.5" />
+        <g id="markings-layer"></g>
+
+        <!-- Aktueller roter Uhrzeitzeiger -->
+        <g id="current-time-hand" filter="url(#hand-shadow)">
+          <line x1="250" y1="250" x2="250" y2="86" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
+          <polygon points="250,74 243,89 257,89" fill="#DC2626" />
+        </g>
+      </svg>
+
+      <!-- Zentrales Bedienelement: Digitaluhr & Sofort-Schalter -->
+      <div class="center-cap-overlay">
+        <div class="center-cap">
+          <span class="clock-label">Aktuelle Zeit</span>
+          <div id="digital-clock" class="digital-clock">--:--</div>
+
+          <button id="manual-toggle-btn" type="button" class="manual-toggle-btn is-off" aria-pressed="false">
+            <span id="manual-btn-state" class="manual-btn-state">LICHT IST AUS</span>
+            <span id="manual-btn-sub" class="manual-btn-sub">Tippen für EIN</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Klartext-Zusammenfassung -->
+    <section class="summary-card" aria-live="polite">
+      <div class="summary-header">
+        <span>Eingestellter Zeitplan für <strong id="summary-device-name">…</strong></span>
+        <span id="unsaved-badge" class="unsaved-badge hidden">Noch nicht gespeichert</span>
+      </div>
+      <p id="schedule-summary-text" class="summary-text">Zeitplan wird geladen…</p>
+    </section>
+
+    <!-- Aktionsleiste -->
+    <div class="actions-bar">
+      <button id="clear-all-btn" type="button" class="btn btn-secondary btn-clear">
+        Alles AUS
+      </button>
+      <button id="reset-default-btn" type="button" class="btn btn-secondary btn-default">
+        Standardzeit
+      </button>
+      <button id="save-schedule-btn" type="button" class="btn btn-save">
+        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="save-schedule-label">Zeitplan speichern</span>
+      </button>
+    </div>
+
+    <!-- Bestätigungs- / Hinweis-Banner -->
+    <div id="feedback-banner" class="feedback-banner hidden" role="status" aria-live="polite">
+      <div id="feedback-icon" class="feedback-icon" aria-hidden="true">✓</div>
+      <div class="feedback-content">
+        <span id="feedback-title" class="feedback-title">Gespeichert!</span>
+        <span id="feedback-detail" class="feedback-detail"></span>
+      </div>
+    </div>
+
+    <!-- Optionale Admin-/Diagnose-Ansicht (nur sichtbar bei /?dev=1) -->
+    <details id="dev-panel" class="dev-panel hidden">
+      <summary class="dev-summary">
+        <span>Diagnose-Ansicht: Shelly Gen2/Gen3 RPC-Befehle (<span id="dev-target-ip">–</span>)</span>
+        <span class="dev-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="dev-body">
+        <div class="dev-toolbar">
+          <span id="dev-job-info">0 Schaltbefehle</span>
+          <button id="copy-rpc-btn" type="button" class="dev-copy-btn">JSON kopieren</button>
+        </div>
+        <pre id="rpc-preview-code" class="dev-code"></pre>
+      </div>
+    </details>
+  </main>
+
+  <footer class="subtle-footer">
+    <a href="/admin" class="admin-gear-link" title="Geräte und Namen verwalten" aria-label="Geräte und Namen verwalten">
+      <svg class="admin-gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+      </svg>
+      <span>Geräte verwalten</span>
+    </a>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
